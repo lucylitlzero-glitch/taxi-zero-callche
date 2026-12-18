@@ -1,1 +1,189 @@
-<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Taxi Zero Call車預約</title><style>body{margin:0;background:#05070d;color:#fff;font-family:system-ui;text-align:center;padding:40px 20px}h1{color:#f2c94c}a{display:block;margin:16px auto;max-width:420px;padding:18px;border-radius:999px;background:#25d366;color:#fff;text-decoration:none;font-weight:700}.red{background:#e11d48}</style></head><body><h1>TAXI ZERO</h1><p>舒適六人的士叫車<br>24小時落單</p><h2>9337 3300</h2><a class="red" href="https://muse.ai/s/callche-yu-yue-qxu6wxkxixwxazxqxq/_gqeL_4I_lYEABG25RZbz-nxb0UlkT8xbncTKgKToVM">立即預約・有報價</a><a href="https://wa.me/85293373300">WhatsApp 落單</a><p>六人車 +$80｜凌晨2–5點 +$50/+$80<br>最終車費以咪錶為準</p></body></html>
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Taxi Zero Call車預約</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#05070d;color:#fff;font-family:system-ui,-apple-system,"PingFang HK",sans-serif}
+.wrap{max-width:720px;margin:auto;padding:18px 16px 110px}
+.logo{width:92px;height:92px;border:3px solid #f2c94c;border-radius:50%;margin:8px auto;display:grid;place-items:center;font-size:42px;background:#111}
+h1{text-align:center;color:#f2c94c;letter-spacing:2px;margin:6px} .sub{text-align:center;color:#ddd}
+.card{background:#111827;border:1px solid #f2c94c55;border-radius:18px;padding:16px;margin:14px 0}
+label{display:block;margin:12px 0 6px;color:#f2c94c;font-weight:700}
+select,input,textarea{width:100%;padding:14px;border-radius:12px;border:1px solid #444;background:#0b1220;color:#fff;font-size:16px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+button{padding:14px;border-radius:999px;border:0;font-weight:800;font-size:16px;cursor:pointer}
+.gold{background:#f2c94c;color:#111;width:100%}.ghost{background:#1f2937;color:#fff;width:100%}
+.chip{background:#1f2937;color:#fff;margin:4px}.chip.on{background:#e11d48}
+.conflict{border:3px solid #ef4444!important;background:#450a0a!important}
+.warn{color:#fca5a5;font-weight:700;min-height:20px}
+.price{font-size:34px;color:#f2c94c;font-weight:900;text-align:center}
+.line{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #ffffff22}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#05070dee;padding:10px;display:grid;grid-template-columns:1fr 1.4fr;gap:10px}
+.bar a{text-align:center;padding:16px;border-radius:999px;text-decoration:none;font-weight:900;color:#fff}
+.call{background:#e11d48}.wa{background:#25d366}
+.lang{text-align:right}.lang button{padding:8px 14px}
+@media(max-width:520px){.row3{grid-template-columns:1fr 1fr}}
+</style></head><body><div class="wrap">
+<div class="lang"><button onclick="setLang('zh')">中文</button> <button onclick="setLang('en')">EN</button></div>
+<div class="logo">🚕</div><h1>TAXI ZERO</h1><p class="sub" id="tagline">舒適六人的士叫車・24小時落單<br><b style="font-size:26px">9337 3300</b></p>
+
+<div class="card">
+<label id="lType">預約類型</label>
+<div><button class="chip on" data-type="送機">✈️ 送機</button><button class="chip" data-type="接機">🛬 接機</button><button class="chip" data-type="其他地點">📍 其他地點</button></div>
+<div class="row"><div><label id="lName">姓名</label><input id="name" autocomplete="name"></div>
+<div><label id="lPhone">電話</label><input id="phone" inputmode="tel" autocomplete="tel"></div></div>
+<div class="row"><div><label id="lDate">日期</label><input id="date" type="date"></div>
+<div><label id="lTime">時間</label><input id="time" type="time"></div></div>
+
+<label id="lFrom">上車地點（關口／機場優先）</label><select id="from"></select>
+<input id="fromDetail" placeholder="詳細地址（例如酒店名、座數）" style="margin-top:8px">
+<div id="stops"></div>
+<button class="ghost" id="addStop" onclick="addStop()" style="margin-top:10px">＋ 加中途站（最多6個，每個 +$30）</button>
+<label id="lTo">落車地點（關口／機場優先）</label><select id="to"></select>
+<input id="toDetail" placeholder="詳細地址（例如酒店名、座數）" style="margin-top:8px">
+<p class="warn" id="warn"></p>
+
+<label id="lCar">車型</label>
+<div><button class="chip" data-car="4">普通4人車</button><button class="chip on" data-car="6">舒適6人車 +$80</button></div>
+<div class="row3">
+<div><label id="lPax">乘客</label><input id="pax" type="number" min="1" max="6" value="1"></div>
+<div><label id="lBag">行李 $6/件</label><input id="bags" type="number" min="0" value="0"></div>
+<div><label id="lPet">寵物 $5/隻</label><input id="pets" type="number" min="0" value="0"></div></div>
+
+<label id="lCond">情況</label>
+<div><button class="chip cond" data-k="peak" data-v="20">繁忙 +$20</button><button class="chip cond" data-k="weather" data-v="30">惡劣天氣 +$30</button><button class="chip cond" data-k="typhoon" data-v="0">八號風球或以上（司機確認）</button></div>
+<label id="lTunnel">隧道</label>
+<div><button class="chip tun" data-k="harbour" data-v="50">海底隧道 $50連回程</button><button class="chip tun" data-k="harbourStand" data-v="25">過海的士站 $25</button><button class="chip tun" data-k="taiLam" data-v="28">大欖隧道 $28</button><button class="chip tun" data-k="tates" data-v="20">大老山 $20</button><button class="chip tun" data-k="lion" data-v="8">獅子山／城門／香港仔 $8</button></div>
+
+<label id="lPay">付款方法（可多選）</label>
+<div id="pays"></div>
+<label id="lNote">備註（輪椅／兒童座椅／特大行李請註明）</label><textarea id="note" rows="3"></textarea>
+</div>
+
+<div class="card"><div class="price" id="price">—</div><p class="sub" id="dist"></p><div id="breakdown"></div>
+<p class="sub" id="finalNote">報價為咪錶估算範圍，最終車費以咪錶為準。</p></div>
+</div>
+<div class="bar"><a class="call" href="tel:+85293373300">📞 9337 3300</a><a class="wa" id="order" href="#" target="_blank" rel="noopener">WhatsApp 落單</a></div>
+
+<script>
+const LOCS=[
+// control points first [name, en, lat, lng, keywords]
+["✈️ 香港國際機場一號客運大樓","HK Airport T1",22.315,113.936,"機場 airport"],
+["✈️ 香港國際機場二號客運大樓","HK Airport T2",22.312,113.933,"機場 airport"],
+["🌉 港珠澳大橋香港口岸","HZMB Hong Kong Port",22.312,113.945,"港珠澳 hzmb"],
+["🛳️ 海天中轉大樓 SkyPier","SkyPier",22.295,113.933,"海天 skypier"],
+["🎪 亞洲國際博覽館","AsiaWorld-Expo",22.321,113.944,"亞博 expo"],
+["🛂 深圳灣口岸","Shenzhen Bay Port",22.503,113.945,"深圳灣"],
+["🛂 落馬洲／皇崗口岸","Lok Ma Chau / Huanggang",22.525,114.065,"皇崗 落馬洲"],
+["🛂 香園圍／蓮塘口岸","Heung Yuen Wai / Liantang",22.554,114.152,"香園圍 蓮塘"],
+["🛂 羅湖口岸","Lo Wu",22.528,114.113,"羅湖"],
+["🛂 落馬洲支線／福田口岸","Lok Ma Chau Spur / Futian",22.514,114.065,"福田"],
+["🛂 文錦渡口岸","Man Kam To",22.536,114.128,"文錦渡"],
+["🛂 沙頭角口岸（客運暫停）","Sha Tau Kok (suspended)",22.549,114.223,"沙頭角"],
+["🚄 高鐵西九龍站","West Kowloon HSR",22.304,114.165,"高鐵 西九龍"],
+["⛴️ 港澳碼頭（上環）","Macao Ferry Terminal",22.289,114.152,"港澳碼頭"],
+["⛴️ 中港城碼頭（尖沙咀）","China Ferry Terminal",22.300,114.166,"中港城"],
+["🚢 啟德郵輪碼頭","Kai Tak Cruise Terminal",22.306,114.213,"啟德郵輪"],
+["尖沙咀","Tsim Sha Tsui",22.298,114.172,"尖沙咀 tst"],
+["尖沙咀東","Tsim Sha Tsui East",22.295,114.180,"尖東"],
+["旺角","Mong Kok",22.319,114.169,"旺角"],
+["油麻地","Yau Ma Tei",22.313,114.170,"油麻地"],
+["深水埗","Sham Shui Po",22.331,114.162,"深水埗"],
+["九龍塘","Kowloon Tong",22.337,114.176,"九龍塘"],
+["觀塘","Kwun Tong",22.312,114.226,"觀塘"],
+["將軍澳","Tseung Kwan O",22.308,114.260,"將軍澳"],
+["日出康城","LOHAS Park",22.295,114.270,"日出康城 康城"],
+["沙田","Sha Tin",22.382,114.187,"沙田"],
+["大圍","Tai Wai",22.373,114.178,"大圍"],
+["荃灣","Tsuen Wan",22.370,114.113,"荃灣"],
+["屯門","Tuen Mun",22.391,113.977,"屯門"],
+["元朗","Yuen Long",22.444,114.022,"元朗"],
+["上水","Sheung Shui",22.501,114.128,"上水"],
+["粉嶺","Fanling",22.492,114.139,"粉嶺"],
+["大埔","Tai Po",22.451,114.164,"大埔"],
+["西貢","Sai Kung",22.382,114.274,"西貢"],
+["中環","Central",22.282,114.158,"中環"],
+["金鐘","Admiralty",22.279,114.165,"金鐘"],
+["灣仔","Wan Chai",22.277,114.173,"灣仔"],
+["銅鑼灣","Causeway Bay",22.280,114.185,"銅鑼灣"],
+["北角","North Point",22.291,114.200,"北角"],
+["太古","Tai Koo",22.284,114.217,"太古"],
+["柴灣","Chai Wan",22.265,114.237,"柴灣"],
+["香港仔","Aberdeen",22.248,114.155,"香港仔"],
+["赤柱","Stanley",22.219,114.211,"赤柱"],
+["山頂","The Peak",22.271,114.149,"山頂"],
+["東涌","Tung Chung",22.289,113.944,"東涌"],
+["迪士尼樂園","Disneyland",22.313,114.041,"迪士尼"],
+["昂坪","Ngong Ping",22.256,113.905,"昂坪"]
+];
+let lang='zh',car=6,type='送機',conds={},tuns={},pays=new Set(['現金']);
+const CNY={'2026-02-17':1,'2027-02-06':1,'2028-01-26':1,'2029-02-13':1,'2030-02-03':1,'2031-01-23':1,'2032-02-11':1,'2033-01-31':1,'2034-02-19':1,'2035-02-08':1,'2036-01-28':1};
+function isCNY(d){for(let k in CNY){let base=new Date(k+'T00:00');for(let i=0;i<3;i++){let x=new Date(base);x.setDate(x.getDate()+i);if(x.toISOString().slice(0,10)===d)return true}}return false}
+function opts(sel){sel.innerHTML=LOCS.map((l,i)=>`<option value="${i}">${lang==='zh'?l[0]:l[1]}</option>`).join('')}
+function fill(){['from','to'].forEach(id=>{let s=document.getElementById(id),v=s.value;opts(s);if(v)s.value=v});
+document.querySelectorAll('.stopSel').forEach(s=>{let v=s.value;opts(s);s.value=v});
+document.getElementById('pays').innerHTML=['現金','信用卡','支付寶','微信支付','八達通','PayMe'].map(p=>`<button class="chip ${pays.has(p)?'on':''}" onclick="togglePay(this,'${p}')">${p}</button>`).join('')}
+function togglePay(el,p){pays.has(p)?pays.delete(p):pays.add(p);el.classList.toggle('on');update()}
+function setLang(l){lang=l;document.documentElement.lang=l==='zh'?'zh-Hant':'en';fill();update()}
+function hav(a,b){let R=6371,dLat=(b[2]-a[2])*Math.PI/180,dLng=(b[3]-a[3])*Math.PI/180;let x=Math.sin(dLat/2)**2+Math.cos(a[2]*Math.PI/180)*Math.cos(b[2]*Math.PI/180)*Math.sin(dLng/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
+function meter(km){if(km<=2)return 29;let ticks=Math.ceil((km-2)/0.2),fare=29;for(let i=0;i<ticks;i++)fare+=fare<102.5?2.1:1.4;return Math.round(fare*10)/10}
+function addStop(){let box=document.getElementById('stops');if(box.children.length>=6)return;
+let d=document.createElement('div');d.innerHTML=`<label>中途站 ${box.children.length+1} +$30</label><div style="display:grid;grid-template-columns:1fr auto;gap:8px"><select class="stopSel"></select><button class="chip" onclick="this.parentElement.parentElement.remove();renumber();update()">✕</button></div>`;
+box.appendChild(d);let s=d.querySelector('select');opts(s);s.onchange=update;renumber();update()}
+function renumber(){document.querySelectorAll('#stops label').forEach((l,i)=>l.textContent=`中途站 ${i+1} +$30`);
+document.getElementById('addStop').disabled=document.getElementById('stops').children.length>=6}
+function conflictCheck(){
+let msgs=[],from=+fromEl.value,to=+toEl.value;
+[fromEl,toEl,fromDetail,toDetail,paxEl].forEach(e=>e.classList.remove('conflict'));
+if(from===to){msgs.push('上落車地點相同，請確認');fromEl.classList.add('conflict');toEl.classList.add('conflict')}
+[[from,fromDetail],[to,toDetail]].forEach(([idx,det])=>{let t=det.value.trim().toLowerCase();if(!t)return;
+LOCS.forEach((l,i)=>{if(i!==idx&&l[4].split(' ').some(k=>k&&t.includes(k))&&!LOCS[idx][4].split(' ').some(k=>t.includes(k))){msgs.push(`詳細地址似係「${l[0]}」，同所選地點唔同，請確認`);det.classList.add('conflict')}})});
+let stops=[...document.querySelectorAll('.stopSel')].map(s=>+s.value);
+if(new Set(stops).size!==stops.length)msgs.push('中途站有重複，請確認');
+if(+paxEl.value>car){msgs.push(`乘客 ${paxEl.value} 人超過 ${car} 人車座位`);paxEl.classList.add('conflict')}
+warnEl.textContent=msgs.join('；');return msgs}
+const fromEl=document.getElementById('from'),toEl=document.getElementById('to'),fromDetail=document.getElementById('fromDetail'),toDetail=document.getElementById('toDetail'),paxEl=document.getElementById('pax'),warnEl=document.getElementById('warn');
+function update(){
+let stops=[...document.querySelectorAll('.stopSel')].map(s=>LOCS[+s.value]);
+let pts=[LOCS[+fromEl.value],...stops,LOCS[+toEl.value]],km=0;
+for(let i=0;i<pts.length-1;i++)km+=hav(pts[i],pts[i+1])*1.35;
+km=Math.max(km,1);let m=meter(km),items=[];
+items.push(['咪錶估算',m]);items.push(['電話／網上預約',5]);
+if(car===6)items.push(['六人車附加費',80]);
+let bags=+document.getElementById('bags').value||0,pets=+document.getElementById('pets').value||0;
+if(bags)items.push([`行李 ${bags} 件`,bags*6]);if(pets)items.push([`寵物 ${pets} 隻`,pets*5]);
+if(stops.length)items.push([`中途站 ${stops.length} 個`,stops.length*30]);
+Object.entries(conds).forEach(([k,v])=>{if(v)items.push([k==='peak'?'繁忙附加費':'惡劣天氣附加費',v])});
+Object.entries(tuns).forEach(([k,v])=>{if(v)items.push(['隧道費',v])});
+let date=document.getElementById('date').value,time=document.getElementById('time').value,hour=time?+time.split(':')[0]:12;
+if(hour>=2&&hour<5)items.push(['凌晨2–5點附加費',car===6?80:50]);
+let md=date?date.slice(5):'',festival=(md==='01-01'||md==='12-25'||isCNY(date));
+if(festival)items.push(['節日繁忙附加費（元旦／聖誕／年初一至初三）',80]);
+let early=false;
+if(date&&time){let dep=new Date(date+'T'+time);if(dep-new Date()>=24*3600*1000)early=true}
+if(early&&md!=='12-25'&&!isCNY(date))items.push(['提早24小時預約優惠',-50]);
+let total=items.reduce((s,x)=>s+x[1],0),low=Math.round(total),high=Math.round(total*1.08+10);
+document.getElementById('price').textContent=`HK$${low} – $${high}`;
+document.getElementById('dist').textContent=(lang==='zh'?`約 ${km.toFixed(1)} 公里・${car}人車`:`Approx ${km.toFixed(1)} km · ${car}-seater`);
+document.getElementById('breakdown').innerHTML=items.filter(x=>x[1]!==0).map(x=>`<div class="line"><span>${x[0]}</span><b>${x[1]<0?'-':''}$${Math.abs(x[1])}</b></div>`).join('');
+let msgs=conflictCheck();
+let lines=[`Taxi Zero Call車預約`,`類型：${type}`,`姓名：${document.getElementById('name').value}`,`電話：${document.getElementById('phone').value}`,
+`日期時間：${date} ${time}`,`上車：${LOCS[+fromEl.value][0]} ${fromDetail.value}`,
+...stops.map((s,i)=>`中途站${i+1}：${s[0]}`),`落車：${LOCS[+toEl.value][0]} ${toDetail.value}`,
+`車型：${car}人車`,`乘客：${paxEl.value} 行李：${bags} 寵物：${pets}`,`付款：${[...pays].join('、')}`,
+`備註：${document.getElementById('note').value}`,`報價估算：HK$${low}–$${high}（最終以咪錶為準）`,
+...items.filter(x=>x[1]!==0).map(x=>`${x[0]}：${x[1]<0?'-':''}$${Math.abs(x[1])}`)];
+let a=document.getElementById('order');
+a.href=msgs.length?'#':'https://wa.me/85293373300?text='+encodeURIComponent(lines.join('\n'));
+a.style.opacity=msgs.length?.5:1;a.textContent=msgs.length?'請先修正紅框':'WhatsApp 落單';
+a.onclick=()=>{if(!msgs.length){try{let k='tz_loyalty_'+(document.getElementById('phone').value||'guest').replace(/\D/g,'');
+let cur=JSON.parse(localStorage.getItem(k)||'{"points":0,"trips":0}');cur.points+=Math.floor(low/100);cur.trips++;localStorage.setItem(k,JSON.stringify(cur))}catch(e){}}}
+}
+document.querySelectorAll('[data-type]').forEach(b=>b.onclick=()=>{type=b.dataset.type;document.querySelectorAll('[data-type]').forEach(x=>x.classList.toggle('on',x===b));update()});
+document.querySelectorAll('[data-car]').forEach(b=>b.onclick=()=>{car=+b.dataset.car;document.querySelectorAll('[data-car]').forEach(x=>x.classList.toggle('on',x===b));update()});
+document.querySelectorAll('.cond').forEach(b=>b.onclick=()=>{let k=b.dataset.k;conds[k]=conds[k]?0:+b.dataset.v;b.classList.toggle('on',!!conds[k]||k==='typhoon'&&b.classList.toggle('on'));update()});
+document.querySelectorAll('.tun').forEach(b=>b.onclick=()=>{let k=b.dataset.k;tuns[k]=tuns[k]?0:+b.dataset.v;b.classList.toggle('on',!!tuns[k]);update()});
+document.querySelectorAll('input,select,textarea').forEach(e=>e.addEventListener('input',update));
+fill();fromEl.value=LOCS.findIndex(l=>l[0]==='深水埗');toEl.value=LOCS.findIndex(l=>l[0]==='尖沙咀東');
+let now=new Date();document.getElementById('date').value=now.toISOString().slice(0,10);
+document.getElementById('time').value=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+update();
+</script></body></html>
