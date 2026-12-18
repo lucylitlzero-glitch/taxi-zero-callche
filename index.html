@@ -14,13 +14,13 @@
 <label id="lCar">車款</label><div><button class="chip car on" data-car="4">普通4人車</button><button class="chip car" data-car="6">六人車 +$80</button></div>
 <label id="lCount">人數 / 行李 / 寵物</label><div class="row"><select id="pax"></select><select id="bags"></select></div><select id="pets" style="margin-top:8px"></select>
 <details><summary>特別需要 / 情況（可選）</summary><div id="needs"></div><div id="conds"></div><textarea id="remarks" placeholder="備註：輪椅可摺？小朋友幾歲？大件行李尺寸？" style="margin-top:10px"></textarea></details>
-<button class="gold big" onclick="go(3)">睇報價 →</button><button class="ghost" onclick="go(1)">← 返回</button></section>
+<button class="gold big" id="next2" onclick="go(3)">睇報價 →</button><button class="ghost" onclick="go(1)">← 返回</button></section>
 
-<section id="step3" class="card hide"><div class="price" id="price"></div><div id="break"></div>
+<section id="step3" class="card hide"><div class="price" id="price"></div><div style="text-align:center"><select id="currency" style="max-width:320px"></select><div id="fx" style="color:#f2c94c;font-weight:800;margin:8px"></div></div><div id="break"></div>
 <label>姓名 / 電話</label><div class="row"><input id="name" placeholder="姓名"><input id="phone" placeholder="電話" inputmode="tel"></div>
 <label>付款方式（可多選）</label><div id="pay"></div>
 <div id="warn3" class="warn"></div>
-<button class="gold big" onclick="order()">WhatsApp 落單</button><button class="ghost" onclick="go(2)">← 改資料</button>
+<button class="gold big" id="orderBtn" onclick="order()">WhatsApp 落單</button><button class="ghost" onclick="go(2)">← 改資料</button>
 <p style="color:#aaa;text-align:center">報價為咪錶估算，最終以咪錶為準</p></section></div>
 <div class="bar"><a class="call" href="tel:+85293373300">📞 即時Call車</a><a class="wa" href="#" onclick="order();return false">WhatsApp 落單</a></div>
 <script>
@@ -58,11 +58,23 @@ if(from.value==to.value){from.classList.add('conflict');to.classList.add('confli
 warn1.textContent=w;return w}
 function go(n){if(n>1&&conflict())return;if(n==3&&+pax.value>car){alert(car+'人車坐唔到'+pax.value+'人，請揀六人車');return}
 [1,2,3].forEach(i=>{document.getElementById('step'+i).classList.toggle('hide',i!=n);document.getElementById('s'+i).classList.toggle('on',i==n)});window.scrollTo(0,0);if(n==3)render()}
-function render(){let q=quote();price.textContent='HK$'+q.total+'–'+(q.total+25);break.innerHTML=q.lines.filter(l=>l[1]!=0).map(l=>`<div class="line"><span>${l[0]}</span><b>${l[1]<0?'-':''}$${Math.abs(l[1])}</b></div>`).join('')}
+function render(){let q=quote();setTimeout(renderFx,0);price.textContent='HK$'+q.total+'–'+(q.total+25);break.innerHTML=q.lines.filter(l=>l[1]!=0).map(l=>`<div class="line"><span>${l[0]}</span><b>${l[1]<0?'-':''}$${Math.abs(l[1])}</b></div>`).join('')}
 function order(){if(conflict()){go(1);return}if(needs.size&&!remarks.value&&!confirm('特別需要未填備註，照落單？'))return;
 let q=quote(),key='tzloyalty'+(phone.value||'guest'),old=JSON.parse(localStorage.getItem(key)||'{"pts":0,"trips":0}');old.pts+=Math.floor(q.total/100);old.trips++;localStorage.setItem(key,JSON.stringify(old));
 let msg=`Taxi Zero Call車預約\n${from.value} ${fromDetail.value} → ${to.value} ${toDetail.value}\n中途站：${[...stops.children].map(s=>s.value).join('、')||'無'}\n日期時間：${date.value} ${time.value}\n${car}人車｜${pax.value}人｜行李${bags.value}｜寵物${pets.value}\n特別需要：${[...needs].join('、')||'無'} ${remarks.value}\n付款：${[...pays].join('、')}\n姓名：${name.value} 電話：${phone.value}\n報價估算：HK$${q.total}–${q.total+25}（最終以咪錶為準）\n`+q.lines.filter(l=>l[1]!=0).map(l=>`${l[0]} $${l[1]}`).join('\n');
 location.href='https://wa.me/85293373300?text='+encodeURIComponent(msg)}
 function setLang(l){lang=l;tag.innerHTML=l=='en'?'Comfortable 6-seater taxi・24 hours<br><b style="font-size:28px">9337 3300</b>':'舒適六人的士・24小時<br><b style="font-size:28px">9337 3300</b>';s1.textContent=l=='en'?'1 Where':'1 去邊';s2.textContent=l=='en'?'2 When':'2 幾時';s3.textContent=l=='en'?'3 Confirm':'3 確認'}
-let now=new Date(Date.now()+3600e3);date.value=now.toISOString().slice(0,10);time.value=now.toTimeString().slice(0,5);
+
+const currencies=[["HKD","HK$","港幣"],["TWD","NT$","新台幣"],["PHP","₱","菲律賓披索"],["USD","US$","美元"],["KRW","₩","韓圓"],["JPY","¥","日圓"],["THB","฿","泰銖"],["SGD","S$","新加坡元"],["AUD","A$","澳元"],["MYR","RM","馬來西亞令吉"],["INR","₹","印度盧比"],["IDR","Rp","印尼盾"],["AED","د.إ","阿聯酋迪拉姆"],["SAR","﷼","沙特里亞爾"]];
+let rates={HKD:1},fxDate='';
+currency.innerHTML=currencies.map(c=>`<option value="${c[0]}">${c[1]} ${c[0]} ${c[2]}</option>`).join('');
+async function loadFx(){try{let r=await fetch('https://open.er-api.com/v6/latest/HKD');let d=await r.json();if(d.rates){rates=d.rates;fxDate=(d.time_last_update_utc||'').slice(0,16)}}catch(e){}renderFx()}
+function renderFx(){let q;try{q=quote()}catch(e){return}let c=currencies.find(x=>x[0]==currency.value),rate=rates[currency.value];
+fx.textContent=currency.value=='HKD'?'':(rate?`≈ ${c[1]}${(q.total*rate).toLocaleString(undefined,{maximumFractionDigits:currency.value=='KRW'||currency.value=='IDR'||currency.value=='JPY'?0:2})}–${c[1]}${((q.total+25)*rate).toLocaleString(undefined,{maximumFractionDigits:currency.value=='KRW'||currency.value=='IDR'||currency.value=='JPY'?0:2})}（1 HKD = ${rate} ${currency.value}${fxDate?'・'+fxDate:''}）`:'匯率載入中…')}
+currency.onchange=renderFx;
+const langMap={'zh-TW':['zh','TWD'],'zh-HK':['zh','HKD'],'fil':['en','PHP'],'en-PH':['en','PHP'],'en-US':['en','USD'],'ko':['ko','KRW'],'ja':['ja','JPY'],'th':['th','THB'],'en-SG':['en','SGD'],'en-AU':['en','AUD'],'ms':['ms','MYR'],'hi':['hi','INR'],'id':['id','IDR'],'ar':['ar','AED']};
+const T={zh:['1 去邊','2 幾時','3 確認','下一步 →','睇報價 →','WhatsApp 落單'],en:['1 Where','2 When','3 Confirm','Next →','See fare →','Order on WhatsApp'],ja:['1 行き先','2 日時','3 確認','次へ →','料金を見る →','WhatsAppで予約'],ko:['1 목적지','2 날짜','3 확인','다음 →','요금 보기 →','WhatsApp 예약'],th:['1 ไปไหน','2 เมื่อไหร่','3 ยืนยัน','ถัดไป →','ดูค่าโดยสาร →','สั่งผ่าน WhatsApp'],ms:['1 Ke mana','2 Bila','3 Sahkan','Seterusnya →','Lihat tambang →','Tempah WhatsApp'],hi:['1 कहाँ','2 कब','3 पुष्टि','आगे →','किराया देखें →','WhatsApp ऑर्डर'],id:['1 Ke mana','2 Kapan','3 Konfirmasi','Lanjut →','Lihat tarif →','Pesan WhatsApp'],ar:['1 إلى أين','2 متى','3 تأكيد','التالي →','عرض الأجرة →','اطلب عبر WhatsApp']};
+function autoLocale(){let l=navigator.language||'zh-HK',m=langMap[l]||langMap[l.slice(0,2)]||['zh','HKD'];currency.value=m[1];let t=T[m[0]]||T.zh;[s1,s2,s3,next1,next2,orderBtn].forEach((e,i)=>e.textContent=t[i]);if(m[0]!='zh')setLang('en')}
+
+let now=new Date(Date.now()+3600e3);date.value=now.toISOString().slice(0,10);time.value=now.toTimeString().slice(0,5);autoLocale();loadFx();
 </script></body></html>
