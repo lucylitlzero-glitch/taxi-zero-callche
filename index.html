@@ -26,7 +26,7 @@ var r=Math.random()<0.5?'a':'b';save(r);if(r=='b')location.replace('b/');
 <label id="lNeeds">特別需要（可選）</label><div id="needs"></div><label id="lConds">情況 / 隧道（可選）</label><div id="conds"></div><textarea id="remarks" placeholder="備註：輪椅可摺？小朋友幾歲？大件行李尺寸？" style="margin-top:10px"></textarea></section>
 
 <section id="step3" class="card" style="margin-top:16px"><label id="lQuote" style="text-align:center;font-size:20px">報價總額</label><div class="price" id="price"></div><div style="text-align:center"><select id="currency" style="max-width:320px"></select><div id="fx" style="color:#f2c94c;font-weight:800;margin:8px"></div></div><div id="breakdown"></div>
-<label id="lNamePhone">姓名 / 電話</label><div class="row"><input id="custName" placeholder="姓名"><input id="phone" placeholder="電話" inputmode="tel"></div>
+<label id="lNamePhone">姓名 / 電話</label><div class="row" style="grid-template-columns:1fr"><input id="custName" placeholder="姓名" autocomplete="name"><div style="display:grid;grid-template-columns:minmax(132px,42%) 1fr;gap:8px"><select id="phoneCode" aria-label="+852"></select><input id="phone" placeholder="9123 4567" type="tel" inputmode="tel" autocomplete="tel"></div><div id="phoneHint" style="color:#bbb;font-size:14px"></div></div>
 <label id="lPay">付款方式（可多選）</label><div id="pay"></div>
 <div id="warn3" class="warn"></div>
 <button class="gold big" id="orderBtn" onclick="order()">WhatsApp 落單</button>
@@ -83,9 +83,9 @@ if(!from.value.trim()||!to.value.trim()){w=t('warnFill')}else if(from.value==to.
 [['機場',fromDetail,from],['機場',toDetail,to]].forEach(([k,d,s])=>{if(d.value.includes(k)&&!s.value.includes(k)){d.classList.add('conflict');w=t('warnAirport')}});
 warn1.textContent=w;return w}
 function render(){let q=quote();setTimeout(renderFx,0);price.textContent='HK$'+q.total+'–'+(q.total+25);breakdown.innerHTML=q.lines.filter(l=>l[1]!=0).map(l=>`<div class="line"><span>${lineName(l)}</span><b>${l[1]<0?'-':''}$${Math.abs(l[1])}</b></div>`).join('')}
-function order(){if(conflict()){window.scrollTo({top:0,behavior:'smooth'});return}if(+pax.value>car){alert(t('alertPax').replace('{car}',car).replace('{pax}',pax.value));return}if(needSet.size&&!remarks.value&&!confirm(t('confirmNeeds')))return;
-let q=quote(),key='tzloyalty'+(phone.value||'guest'),old=JSON.parse(localStorage.getItem(key)||'{"pts":0,"trips":0}');old.pts+=Math.floor(q.total/100);old.trips++;localStorage.setItem(key,JSON.stringify(old));
-let msg=`Taxi Zero Call車預約（${btype}）\n版本：A\n客人語言：${t('langName')}\n${from.value} ${fromDetail.value} → ${to.value} ${toDetail.value}\n中途站：${stopSels().map(s=>s.value).join('、')||'無'}\n日期時間：${date.value} ${time.value}\n${car}人車｜${pax.value}人｜行李${bags.value}｜寵物${pets.value}\n特別需要：${[...needSet].join('、')||'無'} ${remarks.value}\n付款：${[...paySet].join('、')}\n姓名：${custName.value} 電話：${phone.value}\n報價估算：HK$${q.total}–${q.total+25}（最終以咪錶為準）\n`+q.lines.filter(l=>l[1]!=0).map(l=>`${lineNameZh(l)} $${l[1]}`).join('\n');
+function order(){let ph=parsePhone();if(!ph.valid){alert((PHONE_I18N[lang]||PHONE_I18N.en).alert);phone.classList.add('conflict');phone.focus();phone.scrollIntoView({behavior:'smooth',block:'center'});return}if(conflict()){window.scrollTo({top:0,behavior:'smooth'});return}if(+pax.value>car){alert(t('alertPax').replace('{car}',car).replace('{pax}',pax.value));return}if(needSet.size&&!remarks.value&&!confirm(t('confirmNeeds')))return;
+let q=quote(),key='tzloyalty'+ph.e164,old=JSON.parse(localStorage.getItem(key)||'{"pts":0,"trips":0}');old.pts+=Math.floor(q.total/100);old.trips++;localStorage.setItem(key,JSON.stringify(old));
+let msg=`Taxi Zero Call車預約（${btype}）\n版本：A\n客人語言：${t('langName')}\n${from.value} ${fromDetail.value} → ${to.value} ${toDetail.value}\n中途站：${stopSels().map(s=>s.value).join('、')||'無'}\n日期時間：${date.value} ${time.value}\n${car}人車｜${pax.value}人｜行李${bags.value}｜寵物${pets.value}\n特別需要：${[...needSet].join('、')||'無'} ${remarks.value}\n付款：${[...paySet].join('、')}\n姓名：${custName.value} 電話：${ph.display}\n報價估算：HK$${q.total}–${q.total+25}（最終以咪錶為準）\n`+q.lines.filter(l=>l[1]!=0).map(l=>`${lineNameZh(l)} $${l[1]}`).join('\n');
 location.href='https://wa.me/85293373300?text='+encodeURIComponent(msg)}
 function setLang(l){lang=I18N[l]?l:'zh-Hant';document.documentElement.lang=lang;document.title=t('title');langSel.value=lang;
 tag.innerHTML=t('tag')+'<br><b style="font-size:28px">9337 3300</b>';heroImg.alt=t('heroAlt');cap1.textContent=t('cap1');cap2.textContent=t('cap2');img2.alt=t('cap1');img3.alt=t('cap2');
@@ -94,7 +94,7 @@ lFrom.textContent=t('from_');lTo.textContent=t('to');fromDetail.placeholder=t('d
 lStops.textContent=t('stops');addStopBtn.textContent=t('addStop');lWhen.textContent=t('when');lCar.textContent=t('car');
 document.querySelectorAll('.car').forEach(b=>b.textContent=b.dataset.car=='6'?t('car6'):t('car4'));
 lCount.textContent=t('count');lNeeds.textContent=t('needs');lConds.textContent=t('conds');remarks.placeholder=t('remarksPh');
-lQuote.textContent=t('quote');lNamePhone.textContent=t('namePhone');custName.placeholder=t('namePh');phone.placeholder=t('phonePh');
+lQuote.textContent=t('quote');lNamePhone.textContent=t('namePhone');custName.placeholder=t('namePh');phone.placeholder=t('phonePh');buildPhoneCodes();
 lPay.textContent=t('pay');orderBtn.textContent=t('order');waBtn.textContent=t('order');callBtn.textContent=t('callNow');note.textContent=t('note');
 let fv=from.value,tv=to.value,sv=stopSels().map(x=>x.value);fill(from,fv);fill(to,tv);stopSels().forEach((x,i)=>fill(x,sv[i]));
 buildDyn();buildCurrency();conflict();render();}
@@ -107,8 +107,82 @@ async function loadFx(){try{let r=await fetch('https://open.er-api.com/v6/latest
 function renderFx(){let q;try{q=quote()}catch(e){return}let c=currencies.find(x=>x[0]==currency.value),rate=rates[currency.value];
 fx.textContent=currency.value=='HKD'?'':(rate?`≈ ${c[1]}${(q.total*rate).toLocaleString(undefined,{maximumFractionDigits:currency.value=='KRW'||currency.value=='IDR'||currency.value=='JPY'?0:2})}–${c[1]}${((q.total+25)*rate).toLocaleString(undefined,{maximumFractionDigits:currency.value=='KRW'||currency.value=='IDR'||currency.value=='JPY'?0:2})}（1 HKD = ${rate} ${currency.value}${fxDate?'・'+fxDate:''}）`:t('fxLoading'))}
 currency.onchange=renderFx;
+
+/* --- International phone: country-code dropdown + national number --- */
+const PHONE_LANGS=['zh-Hant','zh-Hans','en','ja','ko','fil','th','ms'];
+/* [ISO, dial, flag, minNational, maxNational, stripTrunk0, example, names[8], groupPattern] */
+const PHONE_COUNTRIES=[
+['HK','852','🇭🇰',8,8,0,'9123 4567',['香港','香港','Hong Kong','香港','홍콩','Hong Kong','ฮ่องกง','Hong Kong'],[4,4]],
+['CN','86','🇨🇳',10,11,0,'138 0013 8000',['中國','中国','China','中国','중국','China','จีน','China'],[3,4,4]],
+['TW','886','🇹🇼',9,10,1,'912 345 678',['台灣','台湾','Taiwan','台湾','대만','Taiwan','ไต้หวัน','Taiwan'],[3,3,3]],
+['PH','63','🇵🇭',10,10,1,'917 123 4567',['菲律賓','菲律宾','Philippines','フィリピン','필리핀','Pilipinas','ฟิลิปปินส์','Filipina'],[3,3,4]],
+['US','1','🇺🇸',10,10,0,'415 555 0132',['美國/加拿大','美国/加拿大','USA/Canada','アメリカ/カナダ','미국/캐나다','US/Canada','สหรัฐฯ/แคนาดา','AS/Kanada'],[3,3,4]],
+['KR','82','🇰🇷',9,11,1,'10-1234-5678',['南韓','韩国','South Korea','韓国','한국','South Korea','เกาหลีใต้','Korea Selatan'],[2,4,4]],
+['JP','81','🇯🇵',9,11,1,'90-1234-5678',['日本','日本','Japan','日本','일본','Japan','ญี่ปุ่น','Jepun'],[2,4,4]],
+['TH','66','🇹🇭',8,9,1,'81 234 5678',['泰國','泰国','Thailand','タイ','태국','Thailand','ไทย','Thailand'],[2,3,4]],
+['SG','65','🇸🇬',8,8,0,'9123 4567',['新加坡','新加坡','Singapore','シンガポール','싱가포르','Singapore','สิงคโปร์','Singapura'],[4,4]],
+['AU','61','🇦🇺',9,9,1,'412 345 678',['澳洲','澳大利亚','Australia','オーストラリア','호주','Australia','ออสเตรเลีย','Australia'],[3,3,3]],
+['MY','60','🇲🇾',9,10,1,'12-345 6789',['馬來西亞','马来西亚','Malaysia','マレーシア','말레이시아','Malaysia','มาเลเซีย','Malaysia'],[2,3,4]],
+['IN','91','🇮🇳',10,10,1,'98765 43210',['印度','印度','India','インド','인도','India','อินเดีย','India'],[5,5]],
+['MO','853','🇲🇴',8,8,0,'6123 4567',['澳門','澳门','Macau','マカオ','마카오','Macau','มาเก๊า','Makau'],[4,4]],
+['GB','44','🇬🇧',9,10,1,'7400 123456',['英國','英国','United Kingdom','イギリス','영국','United Kingdom','สหราชอาณาจักร','United Kingdom'],[4,3,3]],
+['ID','62','🇮🇩',9,12,1,'812-3456-7890',['印尼','印度尼西亚','Indonesia','インドネシア','인도네시아','Indonesia','อินโดนีเซีย','Indonesia'],[3,4,4]],
+['VN','84','🇻🇳',9,10,1,'912 345 678',['越南','越南','Vietnam','ベトナム','베트남','Vietnam','เวียดนาม','Vietnam'],[3,3,3]],
+['AE','971','🇦🇪',9,9,1,'50 123 4567',['阿聯酋','阿联酋','UAE','アラブ首長国連邦','아랍에미리트','UAE','สหรัฐอาหรับเอมิเรตส์','UAE'],[2,3,4]],
+['SA','966','🇸🇦',9,9,1,'50 123 4567',['沙特阿拉伯','沙特阿拉伯','Saudi Arabia','サウジアラビア','사우디아라비아','Saudi Arabia','ซาอุดีอาระเบีย','Arab Saudi'],[2,3,4]],
+['NZ','64','🇳🇿',8,10,1,'21 123 4567',['紐西蘭','新西兰','New Zealand','ニュージーランド','뉴질랜드','New Zealand','นิวซีแลนด์','New Zealand'],[2,3,4]]
+];
+const PHONE_I18N={
+'zh-Hant':{hint:'揀你電話嘅國家區號；亦可直接打 + 開頭國際號碼',alert:'請填正確電話號碼，揀啱國家區號（例如 +81 90-1234-5678）'},
+'zh-Hans':{hint:'选择你电话的国家区号；也可直接输入 + 开头的国际号码',alert:'请填写正确的电话号码，选择正确的国家区号（例如 +81 90-1234-5678）'},
+'en':{hint:"Choose your phone's country code, or type the full number starting with +",alert:'Please enter a valid phone number and choose the correct country code (e.g. +81 90-1234-5678)'},
+'ja':{hint:'電話の国番号を選ぶか、+から始まる国際番号を入力してください',alert:'正しい電話番号を入力し、国番号を選んでください（例：+81 90-1234-5678）'},
+'ko':{hint:'전화 국가번호를 선택하거나 +로 시작하는 국제번호를 입력하세요',alert:'올바른 전화번호를 입력하고 국가번호를 선택해 주세요 (예: +81 90-1234-5678)'},
+'fil':{hint:'Piliin ang country code ng telepono mo, o itype ang buong numero na nagsisimula sa +',alert:'Pakilagay ang tamang numero at piliin ang country code (hal. +81 90-1234-5678)'},
+'th':{hint:'เลือกรหัสประเทศของเบอร์โทร หรือพิมพ์เบอร์สากลที่ขึ้นต้นด้วย +',alert:'กรุณากรอกเบอร์โทรที่ถูกต้องและเลือกรหัสประเทศ (เช่น +81 90-1234-5678)'},
+'ms':{hint:'Pilih kod negara telefon anda, atau taip nombor penuh bermula dengan +',alert:'Sila masukkan nombor telefon yang sah dan pilih kod negara (cth. +81 90-1234-5678)'}
+};
+let phoneCountry='HK';
+function phoneCountryByIso(iso){return PHONE_COUNTRIES.find(c=>c[0]==iso)||PHONE_COUNTRIES[0]}
+function buildPhoneCodes(){let sel=document.getElementById('phoneCode');if(!sel)return;let cur=sel.value||phoneCountry;let li=Math.max(0,PHONE_LANGS.indexOf(lang));
+sel.innerHTML=PHONE_COUNTRIES.map(c=>`<option value="${c[0]}" ${c[0]==cur?'selected':''}>${c[2]} ${c[7][li]} +${c[1]}</option>`).join('');
+sel.value=phoneCountryByIso(cur)[0];phoneCountry=sel.value;updatePhoneHint()}
+function updatePhoneHint(){let c=phoneCountryByIso(phoneCountry);let hint=document.getElementById('phoneHint');
+if(hint)hint.textContent=(PHONE_I18N[lang]||PHONE_I18N.en).hint;
+phone.placeholder=c[6];let sel=document.getElementById('phoneCode');if(sel)sel.setAttribute('aria-label','+'+c[1])}
+function detectPhoneCountry(){let regionMap={HK:'HK',CN:'CN',TW:'TW',PH:'PH',US:'US',CA:'US',KR:'KR',JP:'JP',TH:'TH',SG:'SG',AU:'AU',MY:'MY',IN:'IN',MO:'MO',GB:'GB',ID:'ID',VN:'VN',AE:'AE',SA:'SA',NZ:'NZ'};
+let langs=(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'']);
+for(let l of langs){let m=String(l).match(/[-_]([A-Za-z]{2})\b/);if(m&&regionMap[m[1].toUpperCase()])return regionMap[m[1].toUpperCase()]}
+try{let tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'';
+let tzMap={'Asia/Hong_Kong':'HK','Asia/Shanghai':'CN','Asia/Taipei':'TW','Asia/Manila':'PH','Asia/Seoul':'KR','Asia/Tokyo':'JP','Asia/Bangkok':'TH','Asia/Singapore':'SG','Asia/Kuala_Lumpur':'MY','Asia/Kolkata':'IN','Asia/Calcutta':'IN','Asia/Macau':'MO','Europe/London':'GB','Asia/Jakarta':'ID','Asia/Makassar':'ID','Asia/Jayapura':'ID','Asia/Ho_Chi_Minh':'VN','Asia/Dubai':'AE','Asia/Riyadh':'SA','Pacific/Auckland':'NZ'};
+if(tzMap[tz])return tzMap[tz];if(tz.startsWith('Australia/'))return 'AU';if(tz.startsWith('America/'))return 'US'}catch(e){}
+let l=String(navigator.language||'').toLowerCase();
+if(l.startsWith('ja'))return 'JP';if(l.startsWith('ko'))return 'KR';if(l.startsWith('fil')||l.startsWith('tl'))return 'PH';
+if(l.startsWith('th'))return 'TH';if(l.startsWith('ms'))return 'MY';
+if(l.startsWith('zh'))return (l.includes('cn')||l.includes('hans'))?'CN':(l.includes('tw'))?'TW':'HK';
+if(l.startsWith('en'))return 'US';return 'HK'}
+function groupNational(c,nat){let pat=c[8].slice();let sum=pat.reduce((a,b)=>a+b,0);
+if(sum<nat.length)pat[pat.length-1]+=nat.length-sum;else if(sum>nat.length){let excess=sum-nat.length;for(let i=pat.length-1;i>=0&&excess>0;i--){let cut=Math.min(excess,Math.max(0,pat[i]-2));pat[i]-=cut;excess-=cut}}
+let out=[],pos=0;for(let n of pat){if(pos>=nat.length)break;out.push(nat.slice(pos,pos+n));pos+=n}if(pos<nat.length)out.push(nat.slice(pos));return out.join('-')}
+function parsePhone(){let raw=String(phone.value||'').trim();let sel=document.getElementById('phoneCode');
+let iso=(sel&&sel.value)||phoneCountry;let c=phoneCountryByIso(iso);let digits=raw.replace(/\D/g,'');let nat='';
+if(raw.startsWith('+')||raw.startsWith('00')){let intl=raw.startsWith('00')?digits.slice(2):digits;
+let match=PHONE_COUNTRIES.slice().sort((a,b)=>b[1].length-a[1].length).find(x=>intl.startsWith(x[1])&&intl.length-x[1].length>=x[3]-1&&intl.length-x[1].length<=x[4]+1);
+if(match){c=match;nat=intl.slice(match[1].length)}else nat=intl}
+else{nat=digits;
+if(nat.startsWith(c[1])&&nat.length-c[1].length>=c[3]&&nat.length-c[1].length<=c[4])nat=nat.slice(c[1].length)}
+if(c[5]&&nat.startsWith('0'))nat=nat.slice(1);
+let valid=nat.length>=c[3]&&nat.length<=c[4]&&(c[1].length+nat.length)<=15&&/^[1-9]/.test(nat);
+return{valid,country:c,national:nat,e164:'+'+c[1]+nat,display:'+'+c[1]+' '+groupNational(c,nat)}}
+function syncPhoneInput(){let raw=String(phone.value||'').trim();if(!(raw.startsWith('+')||raw.startsWith('00')))return;
+let p=parsePhone();phoneCountry=p.country[0];let sel=document.getElementById('phoneCode');if(sel)sel.value=phoneCountry;
+phone.value=groupNational(p.country,p.national);updatePhoneHint()}
+document.getElementById('phoneCode').addEventListener('change',function(){phoneCountry=this.value;updatePhoneHint();phone.classList.remove('conflict')});
+phone.addEventListener('blur',syncPhoneInput);
+phone.addEventListener('input',()=>phone.classList.remove('conflict'));
+
 const curMap={'zh-TW':'TWD','zh-HK':'HKD','fil':'PHP','tl':'PHP','en-PH':'PHP','en-US':'USD','ko':'KRW','ja':'JPY','th':'THB','en-SG':'SGD','en-AU':'AUD','ms':'MYR','hi':'INR','id':'IDR','ar':'AED','en-GB':'USD'};
-function autoLocale(){let l=(navigator.language||'zh-HK').toLowerCase();let lg='en';
+function autoLocale(){phoneCountry=detectPhoneCountry();let l=(navigator.language||'zh-HK').toLowerCase();let lg='en';
 if(l.startsWith('zh'))lg=(l.includes('cn')||l.includes('sg')||l.includes('hans'))?'zh-Hans':'zh-Hant';
 else if(l.startsWith('ja'))lg='ja';else if(l.startsWith('ko'))lg='ko';else if(l.startsWith('fil')||l.startsWith('tl'))lg='fil';else if(l.startsWith('th'))lg='th';else if(l.startsWith('ms'))lg='ms';
 currency.value=curMap[navigator.language]||curMap[l.slice(0,2)]||(lg=='ja'?'JPY':lg=='ko'?'KRW':lg=='zh-Hant'?'HKD':lg=='fil'?'PHP':lg=='th'?'THB':lg=='ms'?'MYR':'USD');
