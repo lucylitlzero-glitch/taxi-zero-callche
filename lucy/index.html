@@ -28,6 +28,9 @@ h2{font-size:20px;margin:26px 4px 14px;color:#c73a6d}
 .taxi{background:linear-gradient(135deg,#0b3d91,#1273de)}
 .wa{background:#25d366}
 footer{text-align:center;color:#aaa;font-size:13px;padding:10px 20px 34px;line-height:1.8}
+.tzad{display:block;margin-top:18px;border-radius:18px;overflow:hidden;box-shadow:0 6px 20px rgba(0,0,0,.15);text-decoration:none;background:#111}
+.tzad img{display:block;width:100%;height:auto}
+.tzad .cap{background:#25d366;color:#fff;text-align:center;font-weight:800;font-size:17px;padding:13px 10px}
 </style>
 </head>
 <body>
@@ -37,6 +40,7 @@ footer{text-align:center;color:#aaa;font-size:13px;padding:10px 20px 34px;line-h
 <a class="btn" href="https://muse.ai/s/you-xi-da-ting-xic6xzrxktx0dxq6/OWq_pKmuDFg8vgBnib8cGAihVyKglKQRHcj86HtE16Q">進入遊戲大廳</a>
 </header>
 <main>
+<a class="tzad" href="https://wa.me/85293373300?text=%E6%88%91%E6%83%B3%E6%9F%A5%E8%A9%A2Taxi%20Zero%E8%97%8D%E7%89%99%E8%80%B3%E6%A9%9F" aria-label="Taxi Zero 藍牙耳機，WhatsApp 9337 3300 查詢"><img id="tzPoster" alt="Taxi Zero 藍牙耳機：雙耳式推廣價$430，單耳式推廣價$300"><div class="cap">Taxi Zero 藍牙耳機｜WhatsApp 9337 3300 查詢</div></a>
 <h2>精選遊戲</h2>
 <div class="grid">
 <a class="card wide" href="https://muse.ai/s/jiu-jiu-lucy-xuxl6xzxgxxxydkxgy/-uCy54YCdFl7mE4MInKntXCLFFGYlAtnuLB0rsaD2wE"><div class="t">救救Lucy（解謎逃脫）</div><div class="d">大館、星光大道、太平山、天星小輪四關，搵線索解密碼救Lucy</div><span class="play">即刻玩</span></a>
@@ -69,5 +73,8 @@ footer{text-align:center;color:#aaa;font-size:13px;padding:10px 20px 34px;line-h
 <a class="banner wa" href="https://wa.me/85293373300"><div class="t">WhatsApp 聯絡我們</div><div class="d">9337 3300</div></a>
 </main>
 <footer>Lucy 遊戲大廳｜免費遊玩，進度保存在你的裝置</footer>
+<script>
+(function(){var s=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Hong_Kong",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());var p=s.split("-");var n=Math.floor(Date.UTC(+p[0],+p[1]-1,+p[2])/864e5)%4+1;var sc=document.createElement("script");sc.src="posters/p"+n+".js";sc.onload=function(){if(window.TZ_POSTER)document.getElementById("tzPoster").src=window.TZ_POSTER;};document.body.appendChild(sc);})();
+</script>
 </body>
 </html>
