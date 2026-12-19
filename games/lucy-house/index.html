@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lucy小屋｜餵食、佈置、賺金幣</title>
+<meta name="description" content="同Lucy同五隻寵物玩，玩遊戲賺虛擬金幣，買食物同家具佈置小屋，再兌換去桌面版。">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,"PingFang HK","Microsoft JhengHei",sans-serif;background:linear-gradient(180deg,#fff2f7,#fffaf0 55%,#fff);color:#43313a;min-height:100vh}
+a{color:#d63d78}
+.top{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-bottom:1px solid #ffd6e5;padding:10px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.top a{text-decoration:none;font-weight:800}
+.wallet{background:linear-gradient(135deg,#ffb703,#ffd166);color:#5c3b00;font-weight:900;border-radius:999px;padding:9px 15px;box-shadow:0 4px 14px rgba(255,183,3,.35);white-space:nowrap}
+main{max-width:820px;margin:auto;padding:16px 14px 44px}
+.hero{text-align:center;padding:8px 6px 16px}.hero h1{font-size:34px;letter-spacing:1px;color:#c73a6d}.hero p{margin-top:8px;color:#7a5b68;line-height:1.6}
+.note{background:#fff7d6;border:1px solid #ffe08a;border-radius:16px;padding:12px 14px;line-height:1.65;font-size:14px}
+.house{position:relative;height:520px;margin-top:16px;border-radius:28px;overflow:hidden;border:4px solid #fff;box-shadow:0 16px 42px rgba(199,58,109,.18);background:linear-gradient(180deg,#ffe8f1 0 58%,#f7c99b 58% 100%)}
+.roof{position:absolute;left:-4%;right:-4%;top:-38px;height:92px;background:repeating-linear-gradient(90deg,#e85d8f 0 42px,#d94f82 42px 84px);border-radius:0 0 50% 50%;box-shadow:0 8px 18px rgba(0,0,0,.12)}
+.window{position:absolute;top:92px;width:118px;height:132px;background:linear-gradient(180deg,#bfeaff,#eaf9ff);border:9px solid #fff;border-radius:18px;box-shadow:inset 0 0 0 3px #ffd6e5}
+.window:before,.window:after{content:"";position:absolute;background:#fff}.window:before{left:50%;top:0;bottom:0;width:7px}.window:after{top:50%;left:0;right:0;height:7px}
+.winL{left:7%}.winR{right:7%}
+.sun{position:absolute;right:11%;top:108px;width:42px;height:42px;border-radius:50%;background:#ffd166;box-shadow:0 0 28px #ffd166}
+.floor{position:absolute;left:0;right:0;bottom:0;height:42%;background:repeating-linear-gradient(90deg,#eebd8d 0 72px,#e5ad76 72px 76px);border-top:8px solid #fff3e2}
+.rugBase{position:absolute;left:18%;right:18%;bottom:34px;height:92px;border-radius:50%;background:#ffd6e5;border:7px solid #fff}
+.furniture{position:absolute;font-size:64px;filter:drop-shadow(0 8px 8px rgba(0,0,0,.16));display:none;z-index:2}
+.furniture.on{display:block}
+#f-sofa{left:4%;bottom:92px;font-size:82px}#f-lamp{right:5%;bottom:118px}#f-plant{left:8%;bottom:210px;font-size:56px}
+#f-books{right:8%;bottom:218px;font-size:58px}#f-tv{left:42%;bottom:232px;font-size:66px}#f-rug{left:43%;bottom:26px;font-size:58px}
+.char{position:absolute;z-index:5;border:0;background:none;cursor:pointer;padding:0;filter:drop-shadow(0 9px 8px rgba(90,45,60,.22));transition:transform .18s}
+.char img{display:block;width:100%;height:auto;pointer-events:none}
+.char .tag{position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);background:rgba(67,49,58,.88);color:#fff;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:800;white-space:nowrap}
+.char:active{transform:scale(.94)!important}
+#char-lucy{width:168px;left:39%;bottom:58px;z-index:7;animation:lucyBob 2.2s ease-in-out infinite}
+#char-cat{width:112px;left:3%;bottom:48px;animation:catPeek 7s ease-in-out infinite}
+#char-dog{width:116px;right:3%;bottom:46px;animation:dogRun 5.5s ease-in-out infinite}
+#char-squirrel{width:104px;left:22%;bottom:150px;animation:hop 1.7s ease-in-out infinite}
+#char-mouse{width:100px;right:23%;bottom:142px;animation:eatBob 1.15s ease-in-out infinite}
+#char-pig{width:116px;right:13%;bottom:38px;animation:sleepTilt 3.4s ease-in-out infinite}
+@keyframes lucyBob{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-10px) rotate(1.5deg)}}
+@keyframes catPeek{0%,55%,100%{transform:translateX(0)}70%,88%{transform:translateX(-58px) rotate(-3deg)}}
+@keyframes dogRun{0%,100%{transform:translateX(0) scaleX(1)}45%{transform:translateX(-92px) translateY(-8px) scaleX(1)}55%{transform:translateX(-92px) scaleX(-1)}90%{transform:translateX(0) scaleX(-1)}}
+@keyframes hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-22px) rotate(2deg)}}
+@keyframes eatBob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(5px) rotate(2deg)}}
+@keyframes sleepTilt{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg) translateY(3px)}}
+.bubble{position:absolute;z-index:10;left:50%;top:72px;transform:translateX(-50%);max-width:88%;background:#fff;border:3px solid #ffb3c9;border-radius:20px;padding:12px 16px;font-weight:800;line-height:1.5;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.bubble:after{content:"";position:absolute;left:50%;bottom:-14px;transform:translateX(-50%);border:7px solid transparent;border-top-color:#ffb3c9;border-bottom:0}
+.heart{position:absolute;z-index:12;font-size:28px;pointer-events:none;animation:floatUp 1.15s ease-out forwards}
+@keyframes floatUp{to{transform:translateY(-92px) scale(1.35) rotate(10deg);opacity:0}}
+.star{position:absolute;z-index:15;border:0;background:none;font-size:42px;cursor:pointer;filter:drop-shadow(0 4px 6px rgba(0,0,0,.2));animation:starPop .25s ease-out}
+@keyframes starPop{from{transform:scale(.3) rotate(-30deg)}}
+section{background:#fff;border:1px solid #ffe0ea;border-radius:22px;padding:18px;margin-top:16px;box-shadow:0 5px 18px rgba(199,58,109,.07)}
+h2{font-size:21px;color:#c73a6d;margin-bottom:8px}.sub{color:#7a5b68;line-height:1.65;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.item{border:2px solid #ffe0ea;background:#fffafc;border-radius:17px;padding:13px 8px;text-align:center}
+.item .icon{font-size:38px}.item .name{font-weight:900;margin-top:5px}.item .desc{font-size:12px;color:#8a6b76;line-height:1.45;margin-top:4px;min-height:34px}
+button{font:inherit}.buy,.action{border:0;border-radius:999px;background:#ff5c93;color:#fff;font-weight:900;padding:10px 15px;cursor:pointer;box-shadow:0 5px 14px rgba(255,92,147,.28)}
+.buy{margin-top:9px;width:100%}.buy:disabled,.action:disabled{background:#d8c8ce;box-shadow:none;cursor:not-allowed}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.action.secondary{background:#0f766e;box-shadow:0 5px 14px rgba(15,118,110,.25)}.action.gold{background:#f59e0b}
+select,input{font:inherit;border:2px solid #ffd6e5;border-radius:13px;padding:11px;background:#fff;max-width:100%}
+.formrow{display:flex;gap:9px;flex-wrap:wrap;margin-top:13px}.formrow select,.formrow input{flex:1;min-width:150px}
+.status{margin-top:12px;background:#fff5f8;border-radius:14px;padding:11px 13px;line-height:1.6;font-weight:700}
+.code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:19px;font-weight:900;letter-spacing:.5px;background:#43313a;color:#ffe8f1;border-radius:15px;padding:15px;text-align:center;word-break:break-all;margin-top:12px;display:none}
+.meters{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.meter{background:#fff5f8;border-radius:14px;padding:10px}.bar{height:10px;background:#ffe0ea;border-radius:99px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#ff7aa8,#ffb703);border-radius:99px;transition:width .35s}
+footer{text-align:center;color:#9b7d89;font-size:13px;line-height:1.8;padding:22px}
+@media(max-width:620px){.house{height:470px}#char-lucy{width:142px;left:35%;bottom:66px}#char-cat{width:94px}#char-dog{width:96px}#char-squirrel{width:86px;left:18%}#char-mouse{width:84px;right:18%}#char-pig{width:96px}.grid{grid-template-columns:repeat(2,1fr)}.window{width:88px;height:104px}.hero h1{font-size:30px}}
+</style>
+</head>
+<body>
+<div class="top"><a href="../">← 返遊戲大廳</a><div class="wallet">🪙 <span id="coins">0</span> 金幣</div></div>
+<main>
+<div class="hero"><h1>🏠 Lucy小屋</h1><p>同 Lucy 同五隻寵物玩，玩遊戲賺金幣，買食物同家具，佈置你哋嘅小屋。</p></div>
+<div class="note">🪙 金幣係虛擬遊戲金幣，唔係真錢，唔可以買賣或者兌換現金。錢包只保存在你呢部裝置，唔收集個人資料。</div>
+
+<div class="house" id="house" aria-label="Lucy小屋場景">
+<div class="roof"></div><div class="window winL"></div><div class="window winR"></div><div class="sun"></div><div class="floor"></div><div class="rugBase"></div>
+<div class="furniture" id="f-sofa">🛋️</div><div class="furniture" id="f-lamp">🛏️</div><div class="furniture" id="f-plant">🪴</div>
+<div class="furniture" id="f-books">📚</div><div class="furniture" id="f-tv">📺</div><div class="furniture" id="f-rug">🧸</div>
+<div class="bubble" id="bubble">你好呀！我係 Lucy，今日一齊玩啦💕</div>
+<button class="char" id="char-lucy" data-char="lucy" aria-label="篤Lucy"><img alt="Lucy"><span class="tag">Lucy</span></button>
+<button class="char" id="char-cat" data-char="cat" aria-label="篤貓仔"><img alt="貓仔"><span class="tag">貓仔</span></button>
+<button class="char" id="char-dog" data-char="dog" aria-label="篤狗仔"><img alt="狗仔"><span class="tag">狗仔</span></button>
+<button class="char" id="char-squirrel" data-char="squirrel" aria-label="篤松鼠仔"><img alt="松鼠仔"><span class="tag">松鼠仔</span></button>
+<button class="char" id="char-mouse" data-char="mouse" aria-label="篤老鼠仔"><img alt="老鼠仔"><span class="tag">老鼠仔</span></button>
+<button class="char" id="char-pig" data-char="pig" aria-label="篤豬仔"><img alt="豬仔"><span class="tag">豬仔</span></button>
+</div>
+<div class="meters">
+<div class="meter">🍰 飽肚 <b id="hungerText"></b><div class="bar"><i id="hungerBar"></i></div></div>
+<div class="meter">💗 開心 <b id="happyText"></b><div class="bar"><i id="happyBar"></i></div></div>
+</div>
+
+<section>
+<h2>🎁 賺金幣</h2>
+<p class="sub">每日簽到、篤下佢哋、玩捉星星小遊戲，或者玩完遊戲大廳遊戲之後領取獎勵。</p>
+<div class="actions">
+<button class="action" id="checkin">📅 每日簽到 +80</button>
+<button class="action gold" id="miniGame">⭐ 捉星星小遊戲</button>
+<a class="action secondary" style="text-decoration:none" href="../#games">🎮 去遊戲大廳玩</a>
+</div>
+<div class="status" id="earnStatus">篤 Lucy 同寵物，每日頭 20 次互動每次 +2 金幣。</div>
+<div class="formrow">
+<select id="claimGame" aria-label="選擇玩完嘅遊戲">
+<option>香港麻雀</option><option>Lucy空戰88</option><option>的士佬大作戰</option><option>Lucy冒險闖關</option><option>Lucy逃跑大作戰</option><option>找不同</option><option>數字滑動拼圖</option><option>泡泡龍</option><option>麻雀拼圖</option><option>螺母分類</option><option>貪食蛇</option><option>跳躍闖關</option><option>數字腦力訓練</option>
+</select>
+<input id="claimScore" type="number" min="0" max="100000" placeholder="輸入今局分數">
+<button class="action" id="claim">領取獎勵</button>
+</div>
+<p class="sub" style="margin-top:9px">獎勵：每 10 分換 1 金幣，每次最多 200；同一遊戲每日領一次，每日最多領 3 次。</p>
+</section>
+
+<section>
+<h2>🛒 小賣部</h2>
+<p class="sub">買食物即刻餵俾對應角色；買家具會即刻出現喺小屋入面。</p>
+<div class="grid" id="shop"></div>
+<div class="status" id="shopStatus">揀樣好味嘅請 Lucy 同寵物食啦。</div>
+</section>
+
+<section>
+<h2>💻 兌換去桌面版</h2>
+<p class="sub">扣減網頁金幣，產生一次性兌換碼。喺 Windows 桌面寵物版入返個碼，就可以更新桌面戶口金幣。兌換碼唔好俾其他人用。</p>
+<div class="formrow">
+<input id="redeemAmount" type="number" min="10" step="10" placeholder="兌換幾多金幣（最少10）">
+<button class="action" id="redeem">產生兌換碼</button>
+<button class="action secondary" id="copyCode" disabled>複製兌換碼</button>
+</div>
+<div class="code" id="codeBox"></div>
+<div class="status" id="redeemStatus">未產生兌換碼。</div>
+</section>
+</main>
+<footer>Lucy小屋｜虛擬金幣只供遊戲使用<br>錢包保存在你的裝置，唔收集個人資料</footer>
+<script src="assets.js"></script>
+<script>
+(function(){
+"use strict";
+var KEY="lucyHouseWalletV1";
+var today=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Hong_Kong",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+var state={coins:120,lastCheckin:"",owned:[],hunger:72,happy:76,interactDate:"",interactCount:0,claimDate:"",claims:{},lastCode:""};
+try{var saved=JSON.parse(localStorage.getItem(KEY)||"null");if(saved)for(var k in state)if(saved[k]!==undefined)state[k]=saved[k];}catch(e){}
+if(state.claimDate!==today){state.claimDate=today;state.claims={};}
+if(state.interactDate!==today){state.interactDate=today;state.interactCount=0;}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}render();}
+function clamp(v){return Math.max(0,Math.min(100,Math.round(v)));}
+function render(){
+ document.getElementById("coins").textContent=state.coins;
+ state.hunger=clamp(state.hunger);state.happy=clamp(state.happy);
+ document.getElementById("hungerText").textContent=state.hunger+"%";
+ document.getElementById("happyText").textContent=state.happy+"%";
+ document.getElementById("hungerBar").style.width=state.hunger+"%";
+ document.getElementById("happyBar").style.width=state.happy+"%";
+ document.getElementById("checkin").disabled=state.lastCheckin===today;
+ document.getElementById("checkin").textContent=state.lastCheckin===today?"✅ 今日已簽到":"📅 每日簽到 +80";
+ document.querySelectorAll(".furniture").forEach(function(el){el.classList.toggle("on",state.owned.indexOf(el.id.slice(2))>-1);});
+ document.querySelectorAll("[data-buy]").forEach(function(btn){
+  var item=shopItems[+btn.getAttribute("data-buy")];
+  var owned=item.furniture&&state.owned.indexOf(item.furniture)>-1;
+  btn.disabled=owned||state.coins<item.price;
+  btn.textContent=owned?"✅ 已佈置":("🪙 "+item.price+" 買");
+ });
+ if(state.lastCode){var box=document.getElementById("codeBox");box.style.display="block";box.textContent=state.lastCode;document.getElementById("copyCode").disabled=false;}
+}
+var assets=window.LUCY_HOUSE_ASSETS||{};
+document.querySelectorAll(".char").forEach(function(btn){
+ var img=btn.querySelector("img");var id=btn.getAttribute("data-char");
+ if(assets[id])img.src=assets[id];
+});
+var lines={
+ lucy:["你好呀！今日陪我玩啦💕","篤到我啦，好痕呀～","我哋間小屋越嚟越靚啦！","玩遊戲賺金幣，請我食蛋糕啦🍰"],
+ cat:["喵～我啱啱躲埋偷望你","喵，摸多下啦","有魚魚食嗎？"],
+ dog:["汪汪！跑嚟跑去最開心","汪！一齊玩啦","我追到你啦！"],
+ squirrel:["吱吱！我收藏咗好多堅果","跳跳下～","呢粒堅果留俾你"],
+ mouse:["吱吱，有芝士食嗎？","我成日都想食嘢","好味好味～"],
+ pig:["哼哼……瞓多陣先","有蘋果食嗎？","瞓醒啦，精神晒"]
+};
+function say(text){document.getElementById("bubble").textContent=text;}
+function hearts(btn){
+ var house=document.getElementById("house"),r=btn.getBoundingClientRect(),h=house.getBoundingClientRect();
+ for(var i=0;i<5;i++){var s=document.createElement("span");s.className="heart";s.textContent=["💗","✨","⭐","💕"][i%4];
+ s.style.left=(r.left-h.left+r.width/2-14+(Math.random()*54-27))+"px";
+ s.style.top=(r.top-h.top+18)+"px";house.appendChild(s);
+ setTimeout(function(el){el.remove();},1200,s);}
+}
+document.querySelectorAll(".char").forEach(function(btn){
+ btn.addEventListener("click",function(){
+  var id=btn.getAttribute("data-char"),arr=lines[id];
+  say(arr[Math.floor(Math.random()*arr.length)]);hearts(btn);
+  state.happy=clamp(state.happy+2);
+  if(state.interactCount<20){state.interactCount++;state.coins+=2;document.getElementById("earnStatus").textContent="互動獎勵 +2 金幣（今日 "+state.interactCount+"/20）";}
+  else document.getElementById("earnStatus").textContent="今日互動金幣已領完，聽日再嚟玩啦。";
+  save();
+ });
+});
+document.getElementById("checkin").onclick=function(){
+ if(state.lastCheckin===today)return;
+ state.lastCheckin=today;state.coins+=80;say("簽到成功！多謝你今日嚟探我哋💕");
+ document.getElementById("earnStatus").textContent="每日簽到 +80 金幣。";save();
+};
+var miniTimer=null,miniScore=0,miniLeft=0;
+document.getElementById("miniGame").onclick=function(){
+ if(miniTimer)return;miniScore=0;miniLeft=20;
+ var btn=this;btn.disabled=true;
+ document.getElementById("earnStatus").textContent="捉星星開始！20 秒內撳到越多星星，獎勵越多。";
+ function spawn(){
+  if(miniLeft<=0)return;
+  var house=document.getElementById("house"),s=document.createElement("button");
+  s.className="star";s.textContent="⭐";s.setAttribute("aria-label","捉星星");
+  s.style.left=(8+Math.random()*84)+"%";s.style.top=(18+Math.random()*58)+"%";
+  s.onclick=function(){miniScore++;s.remove();document.getElementById("earnStatus").textContent="捉到 "+miniScore+" 粒星星，剩 "+miniLeft+" 秒。";spawn();};
+  house.appendChild(s);setTimeout(function(){if(s.parentNode){s.remove();spawn();}},1400);
+ }
+ spawn();
+ miniTimer=setInterval(function(){
+  miniLeft--;
+  if(miniLeft<=0){
+   clearInterval(miniTimer);miniTimer=null;btn.disabled=false;
+   document.querySelectorAll(".star").forEach(function(s){s.remove();});
+   var reward=Math.min(150,miniScore*5);state.coins+=reward;state.happy=clamp(state.happy+6);
+   say("捉到 "+miniScore+" 粒星星，好叻呀⭐");
+   document.getElementById("earnStatus").textContent="捉星星完成："+miniScore+" 粒，獎勵 +"+reward+" 金幣。";save();
+  }else document.getElementById("earnStatus").textContent="捉到 "+miniScore+" 粒星星，剩 "+miniLeft+" 秒。";
+ },1000);
+};
+document.getElementById("claim").onclick=function(){
+ var game=document.getElementById("claimGame").value;
+ var score=Math.floor(+document.getElementById("claimScore").value||0);
+ var claimed=Object.keys(state.claims).length;
+ if(score<=0){document.getElementById("earnStatus").textContent="請輸入今局分數。";return;}
+ if(state.claims[game]){document.getElementById("earnStatus").textContent=game+" 今日已經領過獎勵啦。";return;}
+ if(claimed>=3){document.getElementById("earnStatus").textContent="今日遊戲獎勵已領 3 次，聽日再嚟啦。";return;}
+ var reward=Math.min(200,Math.floor(score/10));
+ if(reward<=0){document.getElementById("earnStatus").textContent="分數要至少 10 分先換到 1 金幣。";return;}
+ state.claims[game]=reward;state.coins+=reward;
+ say("玩得好叻！獎勵 "+reward+" 金幣🪙");
+ document.getElementById("earnStatus").textContent=game+" "+score+" 分，換到 +"+reward+" 金幣。";save();
+};
+var shopItems=[
+ {icon:"🍰",name:"士多啤梨蛋糕",desc:"請 Lucy 食，飽肚開心",price:45,food:18,target:"lucy",say:"蛋糕好味呀，多謝你請我食🍰"},
+ {icon:"🧋",name:"珍珠奶茶",desc:"Lucy 最愛，開心大增",price:35,food:10,target:"lucy",say:"珍珠奶茶！你最錫我啦🧋"},
+ {icon:"🐟",name:"香煎魚魚",desc:"餵貓仔",price:25,food:14,target:"cat",say:"喵～魚魚好香呀"},
+ {icon:"🍖",name:"肉骨頭",desc:"餵狗仔",price:25,food:14,target:"dog",say:"汪汪！肉骨頭好正"},
+ {icon:"🌰",name:"香脆堅果",desc:"餵松鼠仔",price:20,food:12,target:"squirrel",say:"吱吱，堅果收藏起嚟先"},
+ {icon:"🧀",name:"芝士粒",desc:"餵老鼠仔",price:20,food:12,target:"mouse",say:"芝士！我最鍾意食"},
+ {icon:"🍎",name:"紅蘋果",desc:"餵豬仔",price:20,food:12,target:"pig",say:"哼哼，蘋果甜甜哋"},
+ {icon:"🛋️",name:"雲朵梳化",desc:"家具：小屋左邊",price:180,furniture:"sofa",say:"新梳化好舒服呀🛋️"},
+ {icon:"🛏️",name:"星星小床",desc:"家具：俾豬仔瞓覺",price:220,furniture:"lamp",say:"有小床啦，今晚瞓得香啲"},
+ {icon:"🪴",name:"小盆栽",desc:"家具：清新角落",price:90,furniture:"plant",say:"盆栽令小屋好清新🌿"},
+ {icon:"📚",name:"故事書架",desc:"家具：Lucy 睇故事",price:160,furniture:"books",say:"我哋一齊睇故事啦📚"},
+ {icon:"📺",name:"小電視",desc:"家具：大家一齊睇",price:260,furniture:"tv",say:"今晚一齊睇卡通啦📺"},
+ {icon:"🧸",name:"熊仔地氈",desc:"家具：暖笠笠地氈",price:130,furniture:"rug",say:"地氈好暖好得意🧸"}
+];
+var shop=document.getElementById("shop");
+shopItems.forEach(function(item,i){
+ var div=document.createElement("div");div.className="item";
+ div.innerHTML='<div class="icon"></div><div class="name"></div><div class="desc"></div><button class="buy" data-buy="'+i+'"></button>';
+ div.querySelector(".icon").textContent=item.icon;
+ div.querySelector(".name").textContent=item.name;
+ div.querySelector(".desc").textContent=item.desc;
+ div.querySelector("button").onclick=function(){
+  if(state.coins<item.price)return;
+  if(item.furniture&&state.owned.indexOf(item.furniture)>-1)return;
+  state.coins-=item.price;
+  if(item.furniture)state.owned.push(item.furniture);
+  if(item.food){state.hunger=clamp(state.hunger+item.food);state.happy=clamp(state.happy+8);}
+  say(item.say);
+  var target=document.getElementById("char-"+(item.target||"lucy"));if(target)hearts(target);
+  document.getElementById("shopStatus").textContent="買咗「"+item.name+"」，扣咗 "+item.price+" 金幣。";
+  save();
+ };
+ shop.appendChild(div);
+});
+function fnv1a(str){
+ var h=0x811c9dc5;
+ for(var i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0;}
+ return ("00000000"+h.toString(16).toUpperCase()).slice(-8);
+}
+document.getElementById("redeem").onclick=function(){
+ var amount=Math.floor(+document.getElementById("redeemAmount").value||0);
+ var status=document.getElementById("redeemStatus");
+ if(amount<10){status.textContent="兌換金額最少 10 金幣。";return;}
+ if(amount>state.coins){status.textContent="金幣唔夠，你而家有 "+state.coins+" 金幣。";return;}
+ var nonce=(Date.now().toString(36)+Math.random().toString(36).slice(2,7)).toUpperCase();
+ var checksum=fnv1a("LUCY|"+amount+"|"+nonce+"|lucy-desktop-pet-v1");
+ var code="LUCY-"+amount+"-"+nonce+"-"+checksum;
+ state.coins-=amount;state.lastCode=code;
+ status.textContent="已扣減 "+amount+" 金幣。請將兌換碼入返 Windows 桌面版更新戶口，入完先好關閉呢頁。";
+ say("兌換碼整好啦，記得入返桌面版呀💻");
+ save();
+};
+document.getElementById("copyCode").onclick=function(){
+ if(!state.lastCode)return;
+ var done=function(){document.getElementById("redeemStatus").textContent="兌換碼已複製："+state.lastCode;};
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(state.lastCode).then(done,function(){prompt("複製兌換碼",state.lastCode);});
+ else prompt("複製兌換碼",state.lastCode);
+};
+render();
+setTimeout(function(){say("你好呀！今日係新一日，一齊賺金幣佈置小屋啦💕");},700);
+})();
+</script>
+</body>
+</html>

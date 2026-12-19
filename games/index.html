@@ -90,6 +90,8 @@ html[data-theme="senior"] #themeBar select,html[data-theme="senior"] #themeFirst
 <a class="card" href="https://muse.ai/s/lucytao-pao-da-zuo-zhan-uc6xzsxuxpx0ic8/ORaKMOHxNOKNV4P19g2wzwwziyA8jtS-Dvag-j26nN8"><div class="t">Lucy逃跑大作戰</div><div class="d">逃跑闖關，避開追捕</div><span class="play">即刻玩</span></a>
 </div>
 
+<a class="card wide" href="lucy-house/" style="margin-top:12px"><div class="t" id="lucyHouseTitle">🏠 Lucy小屋</div><div class="d" id="lucyHouseDesc">同Lucy同寵物玩，玩遊戲賺虛擬金幣，買食物同家具佈置小屋</div><span class="play" id="lucyHousePlay">入小屋玩</span></a>
+
 <a class="tzad" id="tzAd" href="https://wa.me/85293373300?text=%E6%88%91%E6%83%B3%E6%9F%A5%E8%A9%A2Taxi%20Zero%E8%97%8D%E7%89%99%E8%80%B3%E6%A9%9F" aria-label="Taxi Zero 藍牙耳機，WhatsApp 9337 3300 查詢"><img id="tzPoster" alt="Taxi Zero 藍牙耳機：雙耳式推廣價$430，單耳式推廣價$300"><div class="cap" id="tzCap">Taxi Zero 藍牙耳機｜WhatsApp 9337 3300 查詢</div></a>
 <h2>休閒小遊戲</h2>
 <div class="grid">
@@ -143,6 +145,11 @@ if(lang)lang.addEventListener("change",labels);
 var s=saved();apply(s||"neutral",false);labels();
 if(!s)first.hidden=false;
 })();
+</script>
+<script>
+(function(){var D={"zh-Hant":["🏠 Lucy小屋","同Lucy同寵物玩，玩遊戲賺虛擬金幣，買食物同家具佈置小屋","入小屋玩"],"zh-Hans":["🏠 Lucy小屋","和Lucy和宠物玩，玩游戏赚虚拟金币，买食物和家具布置小屋","进小屋玩"],"en":["🏠 Lucy's House","Play with Lucy and her pets, earn virtual coins from games, buy food and furniture","Enter the house"],"ja":["🏠 Lucyのおうち","Lucyとペットと遊び、ゲームで仮想コインを稼いで食べ物と家具を買おう","おうちに入る"],"ko":["🏠 Lucy의 집","Lucy와 반려동물과 놀고, 게임으로 가상 코인을 모아 음식과 가구를 사요","집에 들어가기"],"ar":["🏠 بيت لوسي","العب مع لوسي وحيواناتها، واكسب عملات افتراضية من الألعاب واشترِ الطعام والأثاث","ادخل البيت"],"th":["🏠 บ้านของ Lucy","เล่นกับ Lucy และสัตว์เลี้ยง หาเหรียญเสมือนจากเกม ซื้ออาหารและเฟอร์นิเจอร์","เข้าบ้าน"],"fil":["🏠 Bahay ni Lucy","Makipaglaro kay Lucy at sa mga alaga, kumita ng virtual coins sa games, bumili ng pagkain at muwebles","Pumasok sa bahay"],"ms":["🏠 Rumah Lucy","Bermain dengan Lucy dan haiwannya, dapatkan syiling maya daripada permainan, beli makanan dan perabot","Masuk rumah"]};
+function apply(){var l=localStorage.getItem("tz_lang")||"zh-Hant";var t=D[l]||D["zh-Hant"];document.getElementById("lucyHouseTitle").textContent=t[0];document.getElementById("lucyHouseDesc").textContent=t[1];document.getElementById("lucyHousePlay").textContent=t[2];}
+var sel=document.getElementById("langSel");if(sel)sel.addEventListener("change",function(){setTimeout(apply,0)});apply();})();
 </script>
 </body>
 </html>
