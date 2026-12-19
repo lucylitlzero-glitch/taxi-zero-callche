@@ -76,6 +76,25 @@ footer{text-align:center;color:#9b7d89;font-size:13px;line-height:1.8;padding:22
 .acting{z-index:11!important}.rolling img{animation:rollPet 1.1s ease-in-out}@keyframes rollPet{0%{transform:rotate(0)}45%{transform:rotate(-16deg) translateY(-8px)}75%{transform:rotate(13deg)}100%{transform:rotate(0)}}
 .floatEmoji{position:absolute;z-index:14;font-size:38px;pointer-events:none;animation:floatUp 1.6s ease-out forwards}
 @media(max-width:620px){.unlockGrid{grid-template-columns:repeat(2,1fr)}#char-lucy{width:calc(142px * var(--fat))}#char-cat{width:calc(94px * var(--fat))}#char-dog{width:calc(96px * var(--fat))}#char-squirrel{width:calc(86px * var(--fat))}#char-mouse{width:calc(84px * var(--fat))}#char-pig{width:calc(96px * var(--fat))}}
+
+.overlay{position:absolute;display:none;z-index:3;pointer-events:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.18))}
+.overlay.on{display:block}.ov-bow{left:8%;top:2%;font-size:38px}.ov-star{right:12%;top:12%;font-size:30px}
+.ov-necklace{left:38%;top:43%;font-size:34px}.ov-dress-pink,.ov-dress-blue{left:24%;bottom:12%;font-size:76px}
+.ov-dress-blue{filter:hue-rotate(150deg) drop-shadow(0 3px 4px rgba(0,0,0,.18))}
+.ov-bag{right:0;bottom:25%;font-size:42px}.ov-lipstick{right:4%;top:34%;font-size:30px}.ov-eyeshadow{left:34%;top:20%;font-size:34px}
+.ov-blush{left:24%;top:34%;width:52%;height:13%;border-radius:50%;background:radial-gradient(circle at 18% 50%,rgba(255,105,160,.75),transparent 34%),radial-gradient(circle at 82% 50%,rgba(255,105,160,.75),transparent 34%)}
+.house.traveling .char{animation:travelBounce .55s ease-in-out infinite alternate!important}
+@keyframes travelBounce{from{margin-bottom:0}to{margin-bottom:18px}}
+.house.travel-star{background:linear-gradient(180deg,#ffe3ec 0 45%,#aee3ff 45% 62%,#f7c99b 62%)}
+.house.travel-peak{background:linear-gradient(180deg,#cdeffd 0 50%,#9fd6a8 50% 64%,#eebd8d 64%)}
+.house.travel-taikwun{background:linear-gradient(180deg,#f4e3cf 0 58%,#c99b76 58%)}
+.house.travel-ferry{background:linear-gradient(180deg,#dff6ff 0 42%,#7fd1e8 42% 66%,#f7c99b 66%)}
+.house.travel-taio{background:linear-gradient(180deg,#fff0d6 0 48%,#a8d8c8 48% 66%,#e8c39a 66%)}
+.house.travel-stanley{background:linear-gradient(180deg,#ffe8f1 0 42%,#8fd8ef 42% 64%,#ffe3ae 64%)}
+.postcard{margin-top:14px;background:#fff;border:3px solid #ffb3c9;border-radius:20px;padding:14px;text-align:center;box-shadow:0 10px 26px rgba(199,58,109,.16)}
+.postcard .scene{font-size:54px}.postcard .faces{display:flex;justify-content:center;align-items:flex-end;gap:2px;margin-top:6px}
+.postcard .faces img{width:64px;height:64px;object-fit:contain}.postcard .faces img:first-child{width:84px;height:84px}
+.albumCard{background:#fffafc;border:2px solid #ffe0ea;border-radius:16px;padding:12px;text-align:center}.albumCard .big{font-size:38px}
 </style>
 </head>
 <body>
@@ -86,7 +105,7 @@ footer{text-align:center;color:#9b7d89;font-size:13px;line-height:1.8;padding:22
 
 <section>
 <h2>🌱 解鎖同顯示</h2>
-<p class="sub">開頭只有貓仔同狗仔。玩遊戲、簽到、互動同照顧佢哋累積照顧分，養到肥肥白白，逐步解鎖老鼠仔、松鼠仔、豬仔，最後 Lucy 先會出嚟。</p>
+<p class="sub">小屋一開始有 Lucy。請佢食嘢、幫佢化妝換衫打扮，Lucy 開心升級後，可以用金幣買寵物俾佢養：先揀老鼠仔或狗仔，再貓仔、松鼠仔、豬仔。桌面版玩法分開，維持照顧貓狗逐步解鎖最後 Lucy。</p>
 <div class="progress"><i id="unlockBar"></i></div>
 <div class="status" id="unlockStatus"></div>
 <div class="unlockGrid" id="unlockGrid"></div>
@@ -102,8 +121,13 @@ footer{text-align:center;color:#9b7d89;font-size:13px;line-height:1.8;padding:22
 <div class="roof"></div><div class="window winL"></div><div class="window winR"></div><div class="sun"></div><div class="floor"></div><div class="rugBase"></div>
 <div class="furniture" id="f-sofa">🛋️</div><div class="furniture" id="f-lamp">🛏️</div><div class="furniture" id="f-plant">🪴</div>
 <div class="furniture" id="f-books">📚</div><div class="furniture" id="f-tv">📺</div><div class="furniture" id="f-rug">🧸</div>
-<div class="bubble" id="bubble">貓仔狗仔等緊你照顧，儲夠照顧分就會有新朋友嚟啦🌱</div>
-<button class="char" id="char-lucy" data-char="lucy" aria-label="篤Lucy"><img alt="Lucy"><span class="tag">Lucy</span></button>
+<div class="bubble" id="bubble">你好呀！我係 Lucy，今日幫我打扮靚靚啦💕</div>
+<button class="char" id="char-lucy" data-char="lucy" aria-label="篤Lucy"><img alt="Lucy">
+<span class="overlay ov-bow" data-overlay="bow">🎀</span><span class="overlay ov-star" data-overlay="star">⭐</span>
+<span class="overlay ov-necklace" data-overlay="necklace">📿</span><span class="overlay ov-dress-pink" data-overlay="dressPink">👗</span>
+<span class="overlay ov-dress-blue" data-overlay="dressBlue">👗</span><span class="overlay ov-bag" data-overlay="bag">👜</span>
+<span class="overlay ov-blush" data-overlay="blush"></span><span class="overlay ov-lipstick" data-overlay="lipstick">💄</span>
+<span class="overlay ov-eyeshadow" data-overlay="eyeshadow">✨</span><span class="tag">Lucy</span></button>
 <button class="char" id="char-cat" data-char="cat" aria-label="篤貓仔"><img alt="貓仔"><span class="tag">貓仔</span></button>
 <button class="char" id="char-dog" data-char="dog" aria-label="篤狗仔"><img alt="狗仔"><span class="tag">狗仔</span></button>
 <button class="char" id="char-squirrel" data-char="squirrel" aria-label="篤松鼠仔"><img alt="松鼠仔"><span class="tag">松鼠仔</span></button>
@@ -142,6 +166,15 @@ footer{text-align:center;color:#9b7d89;font-size:13px;line-height:1.8;padding:22
 </section>
 
 <section>
+<h2>🧳 同 Lucy 去旅行</h2>
+<p class="sub">儲齊老鼠仔、狗仔、貓仔、松鼠仔、豬仔五隻寵物，就可以請 Lucy 同佢哋去香港旅行，影相、拎紀念品同金幣獎勵。</p>
+<div class="status" id="travelStatus"></div>
+<div class="grid" id="travelGrid"></div>
+<div id="postcard"></div>
+<h2 style="margin-top:20px">📸 旅行相冊</h2>
+<div class="grid" id="albumGrid"></div>
+</section>
+<section>
 <h2>💻 兌換去桌面版</h2>
 <p class="sub">扣減網頁金幣，產生一次性兌換碼。喺 Windows 桌面寵物版入返個碼，就可以更新桌面戶口金幣。兌換碼唔好俾其他人用。</p>
 <div class="formrow">
@@ -160,19 +193,24 @@ footer{text-align:center;color:#9b7d89;font-size:13px;line-height:1.8;padding:22
 "use strict";
 var KEY="lucyHouseWalletV1";
 var today=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Hong_Kong",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
-var state={coins:120,care:0,displayMode:"all",solo:"cat",visible:["cat","dog"],lastCheckin:"",owned:[],hunger:72,happy:76,interactDate:"",interactCount:0,claimDate:"",claims:{},lastCode:""};
-try{var saved=JSON.parse(localStorage.getItem(KEY)||"null");if(saved)for(var k in state)if(saved[k]!==undefined)state[k]=saved[k];}catch(e){}
+var state={coins:120,care:0,lucyXp:0,webUnlocked:["lucy"],wardrobe:[],equipped:[],album:[],souvenirs:[],travelDate:"",travels:{},displayMode:"all",solo:"lucy",visible:["lucy"],lastCheckin:"",owned:[],hunger:72,happy:76,interactDate:"",interactCount:0,claimDate:"",claims:{},lastCode:""};
+try{var saved=JSON.parse(localStorage.getItem(KEY)||"null");if(saved){for(var k in state)if(saved[k]!==undefined)state[k]=saved[k];
+ if(!saved.webUnlocked){state.webUnlocked=["lucy","cat","dog"];if(state.care>=100)state.webUnlocked.push("mouse");if(state.care>=250)state.webUnlocked.push("squirrel");if(state.care>=450)state.webUnlocked.push("pig");state.lucyXp=state.care;}
+ if(state.webUnlocked.indexOf("lucy")<0)state.webUnlocked.push("lucy");
+ if(state.visible.indexOf("lucy")<0)state.visible.push("lucy");
+}}catch(e){}
 if(state.claimDate!==today){state.claimDate=today;state.claims={};}
 if(state.interactDate!==today){state.interactDate=today;state.interactCount=0;}
+if(state.travelDate!==today){state.travelDate=today;state.travels={};}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}render();}
 function clamp(v){return Math.max(0,Math.min(100,Math.round(v)));}
 function render(){
  document.getElementById("coins").textContent=state.coins;
  document.getElementById("care").textContent=state.care;
  var unlocked=unlockedIds();
- var showIds=state.displayMode==="solo"?[isUnlocked(state.solo)?state.solo:"cat"]:
+ var showIds=state.displayMode==="solo"?[isUnlocked(state.solo)?state.solo:"lucy"]:
    state.displayMode==="custom"?state.visible.filter(function(id){return unlocked.indexOf(id)>-1;}):unlocked;
- if(!showIds.length)showIds=["cat"];
+ if(travelMode)showIds=unlocked;if(!showIds.length)showIds=["lucy"];
  document.querySelectorAll(".char").forEach(function(btn){
   var id=btn.getAttribute("data-char");
   btn.style.display=showIds.indexOf(id)>-1?"":"none";
@@ -181,10 +219,9 @@ function render(){
  });
  document.getElementById("house").style.setProperty("--fat",String(1+Math.min(.18,state.care/4000)));
  var nxt=nextUnlock();
- document.getElementById("unlockBar").style.width=Math.min(100,state.care/7)+"%";
- document.getElementById("unlockStatus").textContent=nxt?
-  ("照顧分 "+state.care+"，再儲 "+(nxt.need-state.care)+" 分就解鎖"+nxt.name+"。"):
-  "全部解鎖晒！Lucy 同五隻寵物齊齊喺小屋啦💕";
+ document.getElementById("unlockBar").style.width=(state.lucyXp%100)+"%";
+ var stage=petStage();
+ document.getElementById("unlockStatus").textContent="Lucy Lv."+lucyLevel()+"（經驗 "+state.lucyXp+"，再儲 "+(100-state.lucyXp%100)+" 經驗升級）"+(stage?("。"+stage.label+"：要 Lucy Lv."+stage.level+" 同 "+stage.price+" 金幣。"):"。五隻寵物齊晒，可以去旅行啦🧳");
  var ug=document.getElementById("unlockGrid");
  if(ug){
   ug.innerHTML="";
@@ -192,16 +229,97 @@ function render(){
    var d=document.createElement("div");d.className="unlockCard"+(isUnlocked(u.id)?"":" locked");
    var im=document.createElement("img");im.alt=u.name;if(assets[u.id])im.src=assets[u.id];d.appendChild(im);
    var nm=document.createElement("div");nm.innerHTML="<b></b>";nm.querySelector("b").textContent=isUnlocked(u.id)?u.name:"？？？";d.appendChild(nm);
-   var st=document.createElement("div");st.className="st";st.textContent=isUnlocked(u.id)?"✅ 已解鎖":("🔒 "+u.need+" 照顧分解鎖");d.appendChild(st);
+   var st=document.createElement("div");st.className="st";
+   var stageNow=petStage(),eligible=stageNow&&stageNow.ids.indexOf(u.id)>-1;
+   st.textContent=isUnlocked(u.id)?"✅ 已喺小屋":eligible?("Lv."+stageNow.level+" + 🪙"+stageNow.price+" 可買"):"🔒 未到次序";
+   d.appendChild(st);
+   if(!isUnlocked(u.id)){
+    var bb=document.createElement("button");bb.className="buy";
+    bb.textContent=eligible?"買俾 Lucy 養":"未解鎖";
+    bb.disabled=!eligible||lucyLevel()<stageNow.level||state.coins<stageNow.price;
+    (function(id){bb.onclick=function(){buyPet(id);};})(u.id);
+    d.appendChild(bb);
+   }
    ug.appendChild(d);
   });
  }
- document.querySelectorAll("[data-mode]").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-mode")===state.displayMode);});
+ var destinations=[
+ {id:"star",name:"星光大道",icon:"🌟",scene:"🌃✨🎬",souvenir:"星光大道紀念牌"},
+ {id:"peak",name:"太平山",icon:"⛰️",scene:"🚠🌆⛰️",souvenir:"太平山明信片"},
+ {id:"taikwun",name:"大館",icon:"🏛️",scene:"🏛️🌿☕",souvenir:"大館小徽章"},
+ {id:"ferry",name:"天星小輪",icon:"⛴️",scene:"⛴️🌊🌆",souvenir:"天星小輪船票"},
+ {id:"taio",name:"大澳",icon:"🏮",scene:"🏮🐬🛶",souvenir:"大澳鹹魚公仔"},
+ {id:"stanley",name:"赤柱",icon:"🏖️",scene:"🏖️🌴🍦",souvenir:"赤柱貝殼"}
+];
+var petIds=["mouse","dog","cat","squirrel","pig"];
+var petNames={mouse:"老鼠仔",dog:"狗仔",cat:"貓仔",squirrel:"松鼠仔",pig:"豬仔"};
+function missingPets(){return petIds.filter(function(id){return !isUnlocked(id);});}
+function renderTravel(){
+ var missing=missingPets(),status=document.getElementById("travelStatus"),grid=document.getElementById("travelGrid"),album=document.getElementById("albumGrid");
+ if(!status||!grid||!album)return;
+ status.textContent=missing.length?
+  ("未齊五隻寵物，仲差："+missing.map(function(id){return petNames[id];}).join("、")+"。儲齊先可以去旅行。"):
+  "五隻寵物齊晒！揀地點出發，每個地點每日去一次，車費 40 金幣。";
+ grid.innerHTML="";
+ destinations.forEach(function(d){
+  var div=document.createElement("div");div.className="item";
+  div.innerHTML='<div class="icon"></div><div class="name"></div><div class="desc"></div><button class="buy"></button>';
+  div.querySelector(".icon").textContent=d.icon;
+  div.querySelector(".name").textContent=d.name;
+  div.querySelector(".desc").textContent="紀念品："+d.souvenir;
+  var btn=div.querySelector("button");
+  btn.textContent=missing.length?"🔒 未齊寵物":state.travels[d.id]?"✅ 今日去咗":"🧳 出發（40金幣）";
+  btn.disabled=missing.length>0||!!state.travels[d.id]||state.coins<40||travelMode;
+  btn.onclick=function(){goTravel(d);};
+  grid.appendChild(div);
+ });
+ album.innerHTML="";
+ if(!state.album.length){
+  album.innerHTML='<div class="albumCard"><div class="big">📸</div>未有旅行相，儲齊五隻寵物去旅行啦。</div>';
+ }else state.album.slice(0,12).forEach(function(a){
+  var div=document.createElement("div");div.className="albumCard";
+  div.innerHTML='<div class="big"></div><b></b><div class="desc"></div>';
+  div.querySelector(".big").textContent=a.icon;
+  div.querySelector("b").textContent=a.place;
+  div.querySelector(".desc").textContent=a.date+"｜"+a.souvenir+"｜+"+a.reward+"金幣";
+  album.appendChild(div);
+ });
+}
+function goTravel(d){
+ if(missingPets().length||state.travels[d.id]||state.coins<40||travelMode)return;
+ state.coins-=40;travelMode=true;
+ var house=document.getElementById("house");
+ house.className="house traveling travel-"+d.id;
+ say("出發去"+d.name+"啦！Lucy 同五隻寵物齊齊影相🧳");
+ document.getElementById("travelStatus").textContent="去緊"+d.name+"，大家好開心……";
+ render();
+ setTimeout(function(){
+  var reward=60+Math.floor(Math.random()*61);
+  state.coins+=reward;state.happy=clamp(state.happy+15);addCare(35);
+  state.travels[d.id]=true;
+  if(state.souvenirs.indexOf(d.souvenir)<0)state.souvenirs.push(d.souvenir);
+  var entry={place:d.name,icon:d.icon,date:today,souvenir:d.souvenir,reward:reward};
+  state.album.unshift(entry);state.album=state.album.slice(0,24);
+  travelMode=false;house.className="house";
+  var pc=document.getElementById("postcard");
+  pc.innerHTML='<div class="postcard"><div class="scene"></div><h3></h3><div class="faces"></div><p class="sub"></p></div>';
+  pc.querySelector(".scene").textContent=d.scene;
+  pc.querySelector("h3").textContent="📸 "+d.name+"旅行明信片";
+  var faces=pc.querySelector(".faces");
+  ["lucy","mouse","dog","cat","squirrel","pig"].forEach(function(id){
+   var im=document.createElement("img");im.alt=id;if(assets[id])im.src=assets[id];faces.appendChild(im);
+  });
+  pc.querySelector(".sub").textContent=today+"｜紀念品："+d.souvenir+"｜金幣獎勵 +"+reward;
+  say("旅行返嚟啦！影咗靚相，仲有"+d.souvenir+"💕");
+  save();
+ },3000);
+}
+document.querySelectorAll("[data-mode]").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-mode")===state.displayMode);});
  var soloSel=document.getElementById("soloSelect");
  if(soloSel){
   var old=soloSel.value||state.solo;soloSel.innerHTML="";
   unlocks.forEach(function(u){var o=document.createElement("option");o.value=u.id;o.textContent=u.name+(isUnlocked(u.id)?"":"（未解鎖）");o.disabled=!isUnlocked(u.id);soloSel.appendChild(o);});
-  soloSel.value=isUnlocked(old)?old:"cat";state.solo=soloSel.value;
+  soloSel.value=isUnlocked(old)?old:"lucy";state.solo=soloSel.value;
  }
  var pick=document.getElementById("pickBox");
  if(pick){
@@ -226,13 +344,22 @@ function render(){
  document.getElementById("checkin").disabled=state.lastCheckin===today;
  document.getElementById("checkin").textContent=state.lastCheckin===today?"✅ 今日已簽到":"📅 每日簽到 +80";
  document.querySelectorAll(".furniture").forEach(function(el){el.classList.toggle("on",state.owned.indexOf(el.id.slice(2))>-1);});
+ document.querySelectorAll("[data-overlay]").forEach(function(el){
+  el.classList.toggle("on",state.equipped.indexOf(el.getAttribute("data-overlay"))>-1);
+ });
+ var lucyImg=document.querySelector("#char-lucy img");
+ if(lucyImg&&["lipstick","blush","eyeshadow"].some(function(x){return state.equipped.indexOf(x)>-1;}))
+  lucyImg.style.filter="brightness(1.06) saturate(1.22)";
  document.querySelectorAll("[data-buy]").forEach(function(btn){
   var item=shopItems[+btn.getAttribute("data-buy")];
   var owned=item.furniture&&state.owned.indexOf(item.furniture)>-1;
   var locked=item.target&&!isUnlocked(item.target);
-  btn.disabled=owned||locked||state.coins<item.price;
-  btn.textContent=owned?"✅ 已佈置":locked?"🔒 未解鎖":("🪙 "+item.price+" 買");
+  var wardOwned=item.wardrobe&&state.wardrobe.indexOf(item.wardrobe)>-1;
+  btn.disabled=(owned&&!item.wardrobe)||locked||(!wardOwned&&state.coins<item.price);
+  btn.textContent=item.wardrobe?(wardOwned?(state.equipped.indexOf(item.wardrobe)>-1?"✅ 着緊（撳下除低）":"着上身"):("🪙 "+item.price+" 買")):
+   owned?"✅ 已佈置":locked?"🔒 未解鎖":("🪙 "+item.price+" 買");
  });
+ if(typeof renderTravel==="function")renderTravel();
  if(state.lastCode){var box=document.getElementById("codeBox");box.style.display="block";box.textContent=state.lastCode;document.getElementById("copyCode").disabled=false;}
 }
 var assets=window.LUCY_HOUSE_ASSETS||{};
@@ -241,22 +368,43 @@ document.querySelectorAll(".char").forEach(function(btn){
  if(assets[id])img.src=assets[id];
 });
 var unlocks=[
- {id:"cat",name:"貓仔",need:0},{id:"dog",name:"狗仔",need:0},
- {id:"mouse",name:"老鼠仔",need:100},{id:"squirrel",name:"松鼠仔",need:250},
- {id:"pig",name:"豬仔",need:450},{id:"lucy",name:"Lucy",need:700}
+ {id:"lucy",name:"Lucy",need:0,level:1,price:0},
+ {id:"mouse",name:"老鼠仔",need:0,level:2,price:80},
+ {id:"dog",name:"狗仔",need:0,level:2,price:80},
+ {id:"cat",name:"貓仔",need:0,level:3,price:120},
+ {id:"squirrel",name:"松鼠仔",need:0,level:4,price:180},
+ {id:"pig",name:"豬仔",need:0,level:5,price:260}
 ];
-function isUnlocked(id){for(var i=0;i<unlocks.length;i++)if(unlocks[i].id===id)return state.care>=unlocks[i].need;return false;}
-function unlockedIds(){return unlocks.filter(function(u){return state.care>=u.need;}).map(function(u){return u.id;});}
-function nextUnlock(){for(var i=0;i<unlocks.length;i++)if(state.care<unlocks[i].need)return unlocks[i];return null;}
-function addCare(points){
- var before=unlockedIds().join(",");
- state.care=Math.max(0,Math.floor(state.care+points));
- var after=unlockedIds(),fresh=after.filter(function(id){return before.split(",").indexOf(id)<0;});
- if(fresh.length){
-  var names=fresh.map(function(id){return unlocks.filter(function(u){return u.id===id;})[0].name;}).join("、");
-  setTimeout(function(){say("🎉 解鎖咗 "+names+"！養到肥肥白白啦💕");},350);
- }
+function lucyLevel(){return Math.floor(state.lucyXp/100)+1;}
+function isUnlocked(id){return state.webUnlocked.indexOf(id)>-1;}
+function unlockedIds(){return unlocks.filter(function(u){return isUnlocked(u.id);}).map(function(u){return u.id;});}
+function petStage(){
+ if(!isUnlocked("mouse")&&!isUnlocked("dog"))return{ids:["mouse","dog"],level:2,price:80,label:"先揀老鼠仔或狗仔"};
+ if(!isUnlocked("cat"))return{ids:["cat"],level:3,price:120,label:"下一隻貓仔"};
+ if(!isUnlocked("squirrel"))return{ids:["squirrel"],level:4,price:180,label:"下一隻松鼠仔"};
+ if(!isUnlocked("pig"))return{ids:["pig"],level:5,price:260,label:"下一隻豬仔"};
+ if(!isUnlocked("mouse")||!isUnlocked("dog"))return{ids:[isUnlocked("mouse")?"dog":"mouse"],level:6,price:150,label:"最後一隻寵物"};
+ return null;
 }
+function nextUnlock(){var st=petStage();if(!st)return null;return unlocks.filter(function(u){return u.id===st.ids[0];})[0];}
+function addCare(points){
+ var oldLevel=lucyLevel();
+ state.care=Math.max(0,Math.floor(state.care+points));
+ state.lucyXp=Math.max(0,Math.floor(state.lucyXp+points));
+ if(lucyLevel()>oldLevel)setTimeout(function(){say("🎉 Lucy 升級到 Lv."+lucyLevel()+"！可以買新寵物俾我養啦💕");},350);
+}
+function buyPet(id){
+ var st=petStage();if(!st||st.ids.indexOf(id)<0)return;
+ var price=(st.ids.length===1&&st.level===6)?150:st.price;
+ if(lucyLevel()<st.level){say("Lucy 要升到 Lv."+st.level+" 先可以養新寵物呀");return;}
+ if(state.coins<price){say("金幣唔夠呀，玩遊戲賺多啲先啦🪙");return;}
+ state.coins-=price;state.webUnlocked.push(id);
+ if(state.visible.indexOf(id)<0)state.visible.push(id);
+ var name=unlocks.filter(function(u){return u.id===id;})[0].name;
+ say("🎉 "+name+" 嚟到小屋啦！Lucy 會好好照顧佢💕");
+ save();
+}
+var travelMode=false;
 var lines={
  lucy:["你好呀！今日陪我玩啦💕","篤到我啦，好痕呀～","我哋間小屋越嚟越靚啦！","玩遊戲賺金幣，請我食蛋糕啦🍰"],
  cat:["喵～我啱啱躲埋偷望你","喵，摸多下啦","有魚魚食嗎？"],
@@ -334,6 +482,15 @@ var shopItems=[
  {icon:"🌰",name:"香脆堅果",desc:"餵松鼠仔",price:20,food:12,target:"squirrel",say:"吱吱，堅果收藏起嚟先"},
  {icon:"🧀",name:"芝士粒",desc:"餵老鼠仔",price:20,food:12,target:"mouse",say:"芝士！我最鍾意食"},
  {icon:"🍎",name:"紅蘋果",desc:"餵豬仔",price:20,food:12,target:"pig",say:"哼哼，蘋果甜甜哋"},
+ {icon:"💄",name:"粉紅唇膏",desc:"幫 Lucy 化妝，開心升級",price:60,wardrobe:"lipstick",say:"唇膏顏色靚唔靚呀💄"},
+ {icon:"🌸",name:"櫻花腮紅",desc:"Lucy 面珠粉紅粉紅",price:50,wardrobe:"blush",say:"面珠紅卜卜，好怕羞呀🌸"},
+ {icon:"✨",name:"閃閃眼影",desc:"眼睛閃令令",price:70,wardrobe:"eyeshadow",say:"眼睛閃閃下，靚唔靚呀✨"},
+ {icon:"👗",name:"粉紅裙",desc:"換裝：粉紅公主裙",price:180,wardrobe:"dressPink",say:"新裙好靚呀，轉個圈俾你睇👗"},
+ {icon:"👗",name:"天空藍裙",desc:"換裝：藍色裙",price:180,wardrobe:"dressBlue",say:"藍色裙好清新呀💙"},
+ {icon:"🎀",name:"大蝴蝶結",desc:"飾物：頭上蝴蝶結",price:80,wardrobe:"bow",say:"蝴蝶結襯唔襯我呀🎀"},
+ {icon:"⭐",name:"星星髮夾",desc:"飾物：閃閃髮夾",price:90,wardrobe:"star",say:"星星髮夾好閃呀⭐"},
+ {icon:"📿",name:"珍珠頸鏈",desc:"飾物：珍珠頸鏈",price:140,wardrobe:"necklace",say:"珍珠頸鏈好優雅呀📿"},
+ {icon:"👜",name:"小手袋",desc:"飾物：出街小手袋",price:160,wardrobe:"bag",say:"拎住手袋去旅行啦👜"},
  {icon:"🛋️",name:"雲朵梳化",desc:"家具：小屋左邊",price:180,furniture:"sofa",say:"新梳化好舒服呀🛋️"},
  {icon:"🛏️",name:"星星小床",desc:"家具：俾豬仔瞓覺",price:220,furniture:"lamp",say:"有小床啦，今晚瞓得香啲"},
  {icon:"🪴",name:"小盆栽",desc:"家具：清新角落",price:90,furniture:"plant",say:"盆栽令小屋好清新🌿"},
@@ -349,10 +506,21 @@ shopItems.forEach(function(item,i){
  div.querySelector(".name").textContent=item.name;
  div.querySelector(".desc").textContent=item.desc;
  div.querySelector("button").onclick=function(){
+  if(item.wardrobe&&state.wardrobe.indexOf(item.wardrobe)>-1){
+   var ix=state.equipped.indexOf(item.wardrobe);
+   if(ix>-1)state.equipped.splice(ix,1);else{
+    if(item.wardrobe.indexOf("dress")===0)state.equipped=state.equipped.filter(function(x){return x.indexOf("dress")!==0;});
+    state.equipped.push(item.wardrobe);say(item.say);hearts(document.getElementById("char-lucy"));
+   }
+   document.getElementById("shopStatus").textContent="Lucy 換裝完成。";save();return;
+  }
   if(state.coins<item.price)return;
   if(item.furniture&&state.owned.indexOf(item.furniture)>-1)return;
   state.coins-=item.price;
   if(item.furniture)state.owned.push(item.furniture);
+  if(item.wardrobe){state.wardrobe.push(item.wardrobe);
+   if(item.wardrobe.indexOf("dress")===0)state.equipped=state.equipped.filter(function(x){return x.indexOf("dress")!==0;});
+   state.equipped.push(item.wardrobe);state.happy=clamp(state.happy+12);addCare(30);}
   if(item.food){state.hunger=clamp(state.hunger+item.food);state.happy=clamp(state.happy+8);addCare(18);}else addCare(25);
   say(item.say);
   var target=document.getElementById("char-"+(item.target||"lucy"));if(target)hearts(target);
@@ -422,6 +590,11 @@ function moveNear(actorId,targetId,emoji,text,roll){
 function autonomous(){
  if(document.hidden||acting)return;
  var events=[];
+ var petCount=["mouse","dog","cat","squirrel","pig"].filter(isUnlocked).length;
+ if(petCount===0){
+  say(["Lucy 照鏡打扮，轉個圈賣萌💕","Lucy 揮手：今日幫我買新衫啦👗","Lucy 撒嬌：請我食蛋糕，我就會升級啦🍰"][Math.floor(Math.random()*3)]);
+  hearts(document.getElementById("char-lucy"));return;
+ }
  if(isUnlocked("lucy")){
   events.push(function(){return moveNear("lucy","cat","🤗","Lucy：貓仔過嚟，抱抱你💕");});
   events.push(function(){return moveNear("dog","lucy","👅","狗仔舔 Lucy 塊面，Lucy 笑到碌地😆");});
@@ -441,7 +614,7 @@ function autonomous(){
 setInterval(autonomous,9000);
 setTimeout(autonomous,4500);
 render();
-setTimeout(function(){say(isUnlocked("lucy")?"你好呀！今日一齊賺金幣佈置小屋啦💕":"貓仔狗仔等緊你照顧，儲夠照顧分就會有新朋友嚟啦🌱");},700);
+setTimeout(function(){say("你好呀！我係 Lucy，今日幫我打扮，升級買寵物俾我養啦💕");},700);
 })();
 </script>
 </body>
